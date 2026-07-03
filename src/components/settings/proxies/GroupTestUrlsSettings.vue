@@ -11,12 +11,14 @@
         @mouseenter="groupTestUrlsTip"
       />
     </div>
-    <button
-      class="btn btn-sm"
+    <fluent-button
+      appearance="outline"
+      size="small"
+      icon-only
       @click="dialogVisible = true"
     >
       <PencilSquareIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
   </SettingItem>
 
   <DialogWrapper
@@ -44,12 +46,15 @@
               :clearable="true"
               :placeholder="$t('speedtestUrl')"
             />
-            <button
-              class="btn btn-sm btn-circle"
+            <fluent-button
+              appearance="transparent"
+              size="small"
+              shape="circular"
+              icon-only
               @click="removeGroupTestUrl(groupTestUrl.uuid)"
             >
               <TrashIcon class="h-4 w-4 shrink-0" />
-            </button>
+            </fluent-button>
           </div>
         </template>
       </div>
@@ -71,12 +76,15 @@
           :placeholder="$t('speedtestUrl')"
           @keydown.enter="() => addGroupTestUrl()"
         />
-        <button
-          class="btn btn-sm btn-circle"
+        <fluent-button
+          appearance="primary"
+          size="small"
+          shape="circular"
+          icon-only
           @click="() => addGroupTestUrl()"
         >
           <PlusIcon class="h-4 w-4 shrink-0" />
-        </button>
+        </fluent-button>
       </div>
     </div>
   </DialogWrapper>

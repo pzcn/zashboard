@@ -11,42 +11,42 @@
       @menu-click="handleMenuClick"
     />
 
-    <button
+    <fluent-button
       v-if="isPWA"
-      class="btn btn-ghost btn-sm absolute top-14 right-2 z-10"
+      class="absolute top-14 right-2 z-10"
+      appearance="subtle"
+      size="small"
       @click="refreshPages"
     >
       <ArrowPathIcon class="h-4 w-4" />
       {{ $t('refresh') }}
-    </button>
+    </fluent-button>
 
     <!-- Edit mode toolbar -->
     <div
       v-if="settingsEditMode"
       class="bg-base-100 mx-auto flex w-full max-w-7xl flex-wrap items-center gap-2 p-3 md:px-8"
     >
-      <button
-        class="btn btn-sm"
+      <fluent-button
+        appearance="outline"
+        size="small"
         @click="applyShowAllPreset"
       >
         {{ $t('showAllPreset') }}
-      </button>
-      <button
-        class="btn btn-sm"
+      </fluent-button>
+      <fluent-button
+        appearance="outline"
+        size="small"
         @click="applyMinimalPreset"
       >
         {{ $t('minimalPreset') }}
-      </button>
+      </fluent-button>
       <label
         v-if="twoColumnsAvailable"
         class="ml-auto flex items-center gap-2 text-sm"
       >
         {{ $t('settingsPageTwoColumns') }}
-        <input
-          v-model="settingsPageTwoColumns"
-          type="checkbox"
-          class="toggle"
-        />
+        <FluentSwitch v-model="settingsPageTwoColumns" />
       </label>
     </div>
 
@@ -99,6 +99,7 @@
 
 <script setup lang="ts">
 import SettingsCtrl from '@/components/controls/SettingsCtrl.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import BackendSettings from '@/components/settings/backend/BackendSettings.vue'
 import ConnectionsSettings from '@/components/settings/connections/ConnectionsSettings.vue'
 import ZashboardSettings from '@/components/settings/general/ZashboardSettings.vue'

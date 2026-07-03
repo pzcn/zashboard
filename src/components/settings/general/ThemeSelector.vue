@@ -1,24 +1,41 @@
 <template>
-  <div
-    class="join-item input input-sm inline w-48 p-0"
-    @click="handlerDropdown"
-  >
-    <div class="flex h-full w-full cursor-pointer items-center indent-4">
-      {{ theme }}
-    </div>
+  <div class="z-fluent-dropdown-field join-item w-48">
+    <fluent-dropdown
+      ref="dropdownRef"
+      appearance="outline"
+      size="small"
+      class="w-full"
+      :value="theme"
+      @change="handleChange"
+    >
+      <fluent-listbox>
+        <fluent-dropdown-option
+          v-for="themeName in themes"
+          :key="themeName"
+          :value="themeName"
+          :text="themeName"
+          :selected="theme === themeName"
+          @click="theme = themeName"
+        >
+          {{ themeName }}
+        </fluent-dropdown-option>
+      </fluent-listbox>
+    </fluent-dropdown>
+    <span class="z-fluent-dropdown-field-label">{{ theme }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
+import { getFluentDropdownValue, setFluentDropdownValue } from '@/assets/fluent'
 import { ALL_THEME } from '@/constant'
-import { useTooltip } from '@/helper/tooltip'
 import { customThemes } from '@/store/settings'
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 const theme = defineModel<string>('value', {
   type: String,
   required: true,
 })
+const dropdownRef = ref<(HTMLElement & { value: string | null }) | null>(null)
 
 const themes = computed(() => {
   if (customThemes.value.length) {
@@ -28,42 +45,19 @@ const themes = computed(() => {
   return ALL_THEME
 })
 
-const { showTip, hideTip } = useTooltip()
-const handlerDropdown = (e: Event) => {
-  const themeCotainer = document.createElement('div')
-
-  themeCotainer.className = 'base-container h-96 w-48 overflow-y-scroll overscroll-contain'
-
-  for (const themeName of themes.value) {
-    const item = document.createElement('div')
-    const primary = document.createElement('div')
-    const label = document.createElement('span')
-
-    item.dataset.theme = themeName
-
-    item.className = 'flex cursor-pointer items-center gap-2 p-2 bg-base-100 hover:bg-base-200'
-    primary.className = 'h-3 w-5 shadow rounded-field bg-primary'
-
-    label.textContent = themeName
-
-    item.append(primary)
-    item.append(label)
-
-    item.addEventListener('click', () => {
-      theme.value = themeName
-      hideTip()
-    })
-
-    themeCotainer.append(item)
-  }
-
-  showTip(e, themeCotainer, {
-    theme: 'transparent',
-    placement: 'bottom-start',
-    trigger: 'click',
-    appendTo: document.body,
-    interactive: true,
-    arrow: false,
+const syncDropdownValue = async () => {
+  await nextTick()
+  requestAnimationFrame(() => {
+    setFluentDropdownValue(dropdownRef.value, theme.value)
   })
+}
+
+watch(theme, syncDropdownValue, { immediate: true })
+
+const handleChange = (event: Event) => {
+  const value = getFluentDropdownValue(event.currentTarget as HTMLElement)
+  if (value) {
+    theme.value = value
+  }
 }
 </script>

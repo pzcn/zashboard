@@ -10,12 +10,16 @@
         <span class="mx-1">|</span>
         <BackendUptime />
       </template>
-      <button
-        class="btn btn-circle btn-sm absolute top-2 right-2"
+      <fluent-button
+        class="absolute top-2 right-2"
+        appearance="outline"
+        size="small"
+        shape="circular"
+        icon-only
         @click="showCardSettingsDialog = true"
       >
         <Cog6ToothIcon class="h-4 w-4" />
-      </button>
+      </fluent-button>
     </div>
     <OverviewCardSettingsDialog v-model="showCardSettingsDialog" />
   </CtrlsBar>

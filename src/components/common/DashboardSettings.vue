@@ -1,21 +1,24 @@
 <template>
-  <button
-    class="btn btn-sm"
+  <fluent-button
+    appearance="outline"
+    size="small"
     @click="dashboardSettingsDialogShow = true"
   >
     {{ $t('dashboardSettings') }}
-  </button>
+  </fluent-button>
   <DialogWrapper
     v-model="dashboardSettingsDialogShow"
     :title="$t('dashboardSettings')"
   >
     <template #title-right>
-      <button
-        class="btn btn-xs absolute top-2 right-10"
+      <fluent-button
+        class="absolute top-2 right-10"
+        appearance="outline"
+        size="small"
         @click="handlerClickResetSettings"
       >
         {{ $t('resetSettings') }}
-      </button>
+      </fluent-button>
     </template>
     <template v-if="showSyncSettings">
       <div class="settings-section-label">
@@ -26,49 +29,47 @@
           <div class="setting-item-label">
             {{ $t('uploadSettings') }}
           </div>
-          <button
-            :class="twMerge('btn btn-sm', isStorageSubmitting ? 'btn-disabled' : '')"
+          <fluent-button
+            appearance="outline"
+            size="small"
             :disabled="isStorageSubmitting"
             @click="handlerClickUploadSettings"
           >
             {{ $t('uploadSettings') }}
-          </button>
+          </fluent-button>
         </div>
         <div class="setting-item">
           <div class="setting-item-label">
             {{ $t('syncSettings') }}
           </div>
-          <button
-            :class="twMerge('btn btn-sm', isStorageSubmitting ? 'btn-disabled' : '')"
+          <fluent-button
+            appearance="outline"
+            size="small"
             :disabled="isStorageSubmitting"
             @click="handlerClickSyncSettings"
           >
             {{ $t('syncSettings') }}
-          </button>
+          </fluent-button>
         </div>
         <div class="setting-item">
           <div class="setting-item-label">
             {{ $t('deleteUploadedSettings') }}
           </div>
-          <button
-            :class="
-              twMerge('btn btn-sm btn-error btn-soft', isStorageSubmitting ? 'btn-disabled' : '')
-            "
+          <fluent-button
+            class="text-error"
+            appearance="outline"
+            size="small"
             :disabled="isStorageSubmitting"
             @click="handlerClickDeleteUploadedSettings"
           >
             {{ $t('delete') }}
-          </button>
+          </fluent-button>
         </div>
         <div class="setting-item">
           <div class="setting-item-label">
             {{ $t('autoSyncSettings') }}
           </div>
-          <input
-            v-model="autoSyncSettings"
-            type="checkbox"
-            class="toggle"
-          />
+          <FluentSwitch v-model="autoSyncSettings" />
         </div>
       </div>
     </template>
@@ -81,25 +82,27 @@
         <div class="setting-item-label">
           {{ $t('exportSettings') }}
         </div>
-        <button
-          class="btn btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="exportSettings"
         >
           {{ $t('exportSettings') }}
           <ArrowDownCircleIcon class="h-4 w-4" />
-        </button>
+        </fluent-button>
       </div>
       <div class="setting-item">
         <div class="setting-item-label">
           {{ $t('importFromFile') }}
         </div>
-        <button
-          class="btn btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="importSettingsFromFile"
         >
           {{ $t('importFromFile') }}
           <ArrowUpCircleIcon class="h-4 w-4" />
-        </button>
+        </fluent-button>
       </div>
     </div>
 
@@ -117,12 +120,15 @@
               v-model="importSettingsUrl"
               class="max-w-none flex-1"
             />
-            <button
-              class="btn btn-sm join-item"
+            <fluent-button
+              class="join-item"
+              appearance="outline"
+              size="small"
+              icon-only
               @click="importSettingsFromUrlHandler()"
             >
               <ArrowDownTrayIcon class="h-4 w-4" />
-            </button>
+            </fluent-button>
           </div>
           <QuestionMarkCircleIcon
             v-if="importSettingsUrl === DEFAULT_SETTINGS_URL"
@@ -133,13 +139,14 @@
               })
             "
           />
-          <button
+          <fluent-button
             v-else
-            class="btn btn-sm"
+            appearance="outline"
+            size="small"
             @click="importSettingsUrl = DEFAULT_SETTINGS_URL"
           >
             {{ $t('reset') }}
-          </button>
+          </fluent-button>
         </div>
       </div>
       <div class="setting-item">
@@ -154,11 +161,7 @@
             "
           />
         </div>
-        <input
-          v-model="autoImportSettings"
-          type="checkbox"
-          class="toggle"
-        />
+        <FluentSwitch v-model="autoImportSettings" />
       </div>
     </div>
     <input
@@ -174,6 +177,7 @@
 <script setup lang="ts">
 import { deleteStorageAPI, setStorageAPI } from '@/assembly/storage'
 import { isSingBoxCore } from '@/assembly/version'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import {
   autoImportSettings,
   autoSyncSettings,
@@ -198,7 +202,6 @@ import {
   ArrowUpCircleIcon,
   QuestionMarkCircleIcon,
 } from '@heroicons/vue/24/outline'
-import { twMerge } from 'tailwind-merge'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DialogWrapper from './DialogWrapper.vue'

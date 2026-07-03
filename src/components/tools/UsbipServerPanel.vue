@@ -6,14 +6,16 @@
       v-if="provider.available.value"
       class="dropdown dropdown-end"
     >
-      <button
+      <fluent-button
         tabindex="0"
-        class="text-primary hover:bg-primary/10 flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium tracking-normal transition-colors"
+        appearance="transparent"
+        size="small"
+        class="text-primary"
         @click="openAddMenu"
       >
         <PlusIcon class="h-4 w-4" />
         {{ $t('usbipConnectDevice') }}
-      </button>
+      </fluent-button>
       <ul
         tabindex="0"
         class="dropdown-content menu bg-base-100 rounded-box z-1 mt-1 max-h-80 w-64 flex-nowrap overflow-y-auto p-2 shadow-lg"
@@ -35,27 +37,31 @@
             v-for="(entry, index) in permitted"
             :key="`${entry.vidPid}-${index}`"
           >
-            <button
+            <fluent-button
               :disabled="entry.attached"
-              class="flex items-center justify-between gap-2"
+              appearance="transparent"
+              size="small"
+              class="w-full"
               @click="pick(entry)"
             >
               <span class="truncate">{{ entry.label }}</span>
               <span class="font-mono text-xs opacity-60">{{ entry.vidPid }}</span>
-            </button>
+            </fluent-button>
           </li>
           <li
             v-if="permitted.length > 0"
             class="menu-title pt-1"
           ></li>
           <li>
-            <button
-              class="gap-2"
+            <fluent-button
+              appearance="transparent"
+              size="small"
+              class="w-full"
               @click="pickOther"
             >
               <PlusIcon class="h-4 w-4" />
               {{ $t('usbipOtherDevice') }}
-            </button>
+            </fluent-button>
           </li>
         </template>
       </ul>
@@ -110,14 +116,17 @@
           {{ row.error }}
         </div>
       </component>
-      <button
+      <fluent-button
         v-if="row.onDetach"
-        class="text-error/80 hover:bg-error/10 shrink-0 rounded-md p-1 transition-colors"
+        appearance="transparent"
+        size="small"
+        icon-only
+        class="text-error/80 shrink-0"
         :title="$t('usbipDetach')"
         @click="row.onDetach()"
       >
         <XMarkIcon class="h-4 w-4" />
-      </button>
+      </fluent-button>
       <ChevronRightIcon
         v-if="row.descriptor"
         class="text-base-content/25 h-4 w-4 shrink-0 cursor-pointer"

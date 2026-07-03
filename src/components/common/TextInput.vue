@@ -1,38 +1,39 @@
 <template>
-  <div class="relative">
-    <button
-      v-if="beforeClose && clearable"
-      class="btn btn-ghost btn-circle btn-xs absolute top-1/2 right-1 z-10 h-5 min-h-5 w-5 -translate-y-1/2 p-0"
-      @click="clearInput"
-    >
-      <XMarkIcon class="h-3 w-3" />
-    </button>
-    <input
-      v-model="inputValue"
+  <div class="relative flex">
+    <fluent-text-input
       ref="inputRef"
       type="text"
-      :class="['input input-sm join-item w-full', inputClass, { 'pr-6': clearable }]"
+      appearance="outline"
+      control-size="small"
+      :value="inputValue || ''"
+      :class="['fluent-input join-item w-full', inputClass]"
       :placeholder="placeholder || ''"
       :name="name || ''"
       :autocomplete="autocomplete || ''"
       @click="handlerSearchInputClick"
-      @input="(emits('input', inputValue || ''), hideTip())"
-      @change="emits('change', inputValue || '')"
-    />
-    <button
-      v-if="!beforeClose && clearable"
-      class="btn btn-ghost btn-circle btn-xs absolute top-1/2 right-1 h-5 min-h-5 w-5 -translate-y-1/2 p-0"
-      @click="clearInput"
+      @input="handleInput"
+      @change="handleChange"
     >
-      <XMarkIcon class="h-3 w-3" />
-    </button>
+      <fluent-button
+        v-if="clearable"
+        slot="end"
+        appearance="transparent"
+        shape="circular"
+        size="small"
+        icon-only
+        class="h-5 w-5"
+        @click.stop="clearInput"
+      >
+        <XMarkIcon class="h-3 w-3" />
+      </fluent-button>
+    </fluent-text-input>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useTooltip } from '@/helper/tooltip'
 import { XMarkIcon } from '@heroicons/vue/24/outline'
-import { createApp, defineComponent, h, ref } from 'vue'
+import { createApp, defineComponent, h, ref, watch } from 'vue'
 
 const emits = defineEmits<{
   (e: 'input', value: string): void
@@ -52,12 +53,40 @@ const props = defineProps<{
 }>()
 
 const inputValue = defineModel<string>()
+type FluentTextInputElement = HTMLElement & { value: string; focus: () => void }
+const inputRef = ref<FluentTextInputElement>()
+
+const commitInputValue = (value: string, emitChange = false) => {
+  inputValue.value = value
+  emits('input', value)
+  if (emitChange) {
+    emits('change', value)
+  }
+}
+
 const clearInput = () => {
-  inputValue.value = ''
+  commitInputValue('', true)
+  inputRef.value?.focus()
 }
 
 const { showTip, hideTip } = useTooltip()
-const inputRef = ref<HTMLInputElement>()
+const handleInput = (e: Event) => {
+  const value = (e.currentTarget as FluentTextInputElement).value || ''
+  commitInputValue(value)
+  hideTip()
+}
+
+const handleChange = (e: Event) => {
+  const value = (e.currentTarget as FluentTextInputElement).value || ''
+  emits('change', value)
+}
+
+watch(inputValue, (value) => {
+  if (inputRef.value && inputRef.value.value !== (value || '')) {
+    inputRef.value.value = value || ''
+  }
+})
+
 const handlerSearchInputClick = (e: Event) => {
   if (!props.menus?.length) {
     return
@@ -81,7 +110,7 @@ const handlerSearchInputClick = (e: Event) => {
                   {
                     class: 'flex-1 truncate',
                     onClick: () => {
-                      inputValue.value = item
+                      commitInputValue(item, true)
                       hideTip()
                       inputRef.value?.focus()
                     },

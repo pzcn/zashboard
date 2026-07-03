@@ -17,19 +17,22 @@
             {{ getShortcutLabel(item) }}
           </div>
         </div>
-        <input
-          class="input input-sm w-28 text-center"
+        <fluent-text-input
+          class="w-28 text-center"
+          appearance="outline"
+          control-size="small"
           :value="item.key"
           :placeholder="$t('pressAnyKey')"
           readonly
           @keydown="captureShortcut($event, item.action)"
         />
-        <button
-          class="btn btn-ghost btn-sm"
+        <fluent-button
+          appearance="subtle"
+          size="small"
           @click="resetShortcut(item.action)"
         >
           {{ $t('reset') }}
-        </button>
+        </fluent-button>
       </div>
       <div
         v-if="duplicateKeys.length"
@@ -38,12 +41,13 @@
         {{ $t('keyboardShortcutsConflict', { keys: duplicateKeys.join(', ') }) }}
       </div>
       <div class="flex justify-end">
-        <button
-          class="btn btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="resetAllShortcuts"
         >
           {{ $t('resetKeyboardShortcuts') }}
-        </button>
+        </fluent-button>
       </div>
     </div>
   </DialogWrapper>
@@ -55,12 +59,14 @@
     <div class="setting-item-label">
       {{ $t('keyboardShortcuts') }}
     </div>
-    <button
-      class="btn btn-sm"
+    <fluent-button
+      appearance="outline"
+      size="small"
+      icon-only
       @click="dialogVisible = true"
     >
       <PencilSquareIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
   </SettingItem>
 </template>
 

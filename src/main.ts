@@ -4,6 +4,7 @@ import 'tippy.js/animations/scale.css'
 import 'tippy.js/dist/tippy.css'
 import { createApp } from 'vue'
 import App from './App.vue'
+import { applyFluentTheme } from './assets/fluent'
 import { loadFonts } from './assets/load-fonts'
 import './assets/main.css'
 import { applyCustomThemes, applyKsuTheme } from './helper'
@@ -22,6 +23,7 @@ if (isEdge) {
 
 applyCustomThemes()
 applyKsuTheme()
+applyFluentTheme(false)
 loadFonts()
 
 const app = createApp(App)

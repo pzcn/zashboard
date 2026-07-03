@@ -24,14 +24,16 @@
             {{ endpoint.backendState || $t('unknown') }}
           </span>
         </span>
-        <button
+        <fluent-button
           v-if="!endpoint.keyAuth"
-          class="text-error/90 hover:text-error flex items-center gap-1 text-xs font-medium tracking-normal"
+          appearance="transparent"
+          size="small"
+          class="text-error/90 hover:text-error"
           @click="logout(endpoint.endpointTag)"
         >
           <ArrowRightOnRectangleIcon class="h-4 w-4" />
           {{ $t('logout') }}
-        </button>
+        </fluent-button>
       </div>
 
       <!-- Status group -->
@@ -76,13 +78,16 @@
             class="link link-primary truncate text-sm"
             >{{ endpoint.authURL }}</a
           >
-          <button
-            class="text-base-content/40 hover:text-base-content/70 shrink-0 transition-colors"
+          <fluent-button
+            appearance="transparent"
+            size="small"
+            icon-only
+            class="shrink-0"
             :title="$t('showAuthQR')"
             @click="openAuthQR(endpoint)"
           >
             <QrCodeIcon class="h-5 w-5" />
-          </button>
+          </fluent-button>
         </div>
       </div>
 
@@ -127,14 +132,17 @@
               class="bg-error/15 text-error shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-medium"
               >{{ $t('expired') }}</span
             >
-            <button
+            <fluent-button
               v-if="peerSSHAvailable(peer)"
-              class="text-primary hover:bg-primary/10 shrink-0 rounded-md p-1 transition-colors"
+              appearance="transparent"
+              size="small"
+              icon-only
+              class="text-primary shrink-0"
               :title="$t('connectViaSSH')"
               @click="connectSSH(endpoint, peer)"
             >
               <CommandLineIcon class="h-4 w-4" />
-            </button>
+            </fluent-button>
             <ChevronRightIcon
               class="text-base-content/25 h-4 w-4 shrink-0 cursor-pointer"
               @click="openPeerDetail(endpoint, peer, false)"

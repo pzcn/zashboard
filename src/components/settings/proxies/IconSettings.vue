@@ -46,12 +46,15 @@
             @click.stop
           />
         </div>
-        <button
-          class="btn btn-sm btn-circle"
+        <fluent-button
+          appearance="primary"
+          size="small"
+          shape="circular"
+          icon-only
           @click.stop="() => addIconReflect()"
         >
           <PlusIcon class="h-4 w-4 shrink-0" />
-        </button>
+        </fluent-button>
       </div>
       <div class="grid flex-1 grid-cols-1 gap-2">
         <template v-if="dialogVisible">
@@ -91,12 +94,15 @@
                 :clearable="true"
               />
             </div>
-            <button
-              class="btn btn-sm btn-circle"
+            <fluent-button
+              appearance="transparent"
+              size="small"
+              shape="circular"
+              icon-only
               @click="removeIconReflect(iconReflect.uuid)"
             >
               <TrashIcon class="h-4 w-4 shrink-0" />
-            </button>
+            </fluent-button>
           </div>
         </template>
       </div>
@@ -115,12 +121,14 @@
       {{ $t('customIcon') }}
       <template v-if="iconReflectList.length"> ({{ iconReflectList.length }}) </template>
     </div>
-    <button
-      class="btn btn-sm"
+    <fluent-button
+      appearance="outline"
+      size="small"
+      icon-only
       @click="dialogVisible = true"
     >
       <PencilSquareIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
   </SettingItem>
 </template>
 

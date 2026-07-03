@@ -13,31 +13,19 @@
         <div class="setting-item-label">
           {{ $t('splitOverviewPage') }}
         </div>
-        <input
-          class="toggle"
-          type="checkbox"
-          v-model="splitOverviewPage"
-        />
+        <FluentSwitch v-model="splitOverviewPage" />
       </SettingItem>
       <SettingItem :setting-key="k.autoIPCheckWhenStart">
         <div class="setting-item-label">
           {{ $t('autoIPCheckWhenStart') }}
         </div>
-        <input
-          class="toggle"
-          type="checkbox"
-          v-model="autoIPCheck"
-        />
+        <FluentSwitch v-model="autoIPCheck" />
       </SettingItem>
       <SettingItem :setting-key="k.autoConnectionCheckWhenStart">
         <div class="setting-item-label">
           {{ $t('autoConnectionCheckWhenStart') }}
         </div>
-        <input
-          class="toggle"
-          type="checkbox"
-          v-model="autoConnectionCheck"
-        />
+        <FluentSwitch v-model="autoConnectionCheck" />
       </SettingItem>
       <SettingItem
         :setting-key="k.showStatisticsWhenSidebarCollapsed"
@@ -46,11 +34,7 @@
         <div class="setting-item-label">
           {{ $t('showStatisticsWhenSidebarCollapsed') }}
         </div>
-        <input
-          class="toggle"
-          type="checkbox"
-          v-model="showStatisticsWhenSidebarCollapsed"
-        />
+        <FluentSwitch v-model="showStatisticsWhenSidebarCollapsed" />
       </SettingItem>
       <SettingItem
         :setting-key="k.numberOfChartsInSidebar"
@@ -59,24 +43,19 @@
         <div class="setting-item-label">
           {{ $t('numberOfChartsInSidebar') }}
         </div>
-        <select
-          class="select select-sm min-w-24"
+        <FluentSelect
+          field-class="min-w-24"
           v-model="numberOfChartsInSidebar"
-        >
-          <option
-            v-for="opt in [1, 2, 3]"
-            :key="opt"
-            :value="opt"
-          >
-            {{ opt }}
-          </option>
-        </select>
+          :options="[1, 2, 3]"
+        />
       </SettingItem>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import FluentSelect from '@/components/common/FluentSelect.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import SettingItem from '@/components/settings/SettingItem.vue'
 import { useHasAnyVisibleSetting } from '@/composables/settings'
 import { getItemKeysByCategory, OVERVIEW_ITEM_KEYS } from '@/config/settingsItems'

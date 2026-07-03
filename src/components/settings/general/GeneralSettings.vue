@@ -11,12 +11,14 @@
         <div class="setting-item-label">
           {{ $t('upgradeDashboard') }}
         </div>
-        <button
-          :class="twMerge('btn btn-sm', isUIUpgrading ? 'animate-pulse' : '')"
+        <fluent-button
+          appearance="outline"
+          size="small"
+          :class="isUIUpgrading ? 'animate-pulse' : ''"
           @click="handlerClickUpgradeUI"
         >
           {{ $t('upgradeDashboard') }}
-        </button>
+        </fluent-button>
       </SettingItem>
       <SettingItem :setting-key="k.actions">
         <div class="setting-item-label">
@@ -32,11 +34,7 @@
         <div class="setting-item-label">
           {{ $t('autoUpgradeDashboard') }}
         </div>
-        <input
-          class="toggle"
-          type="checkbox"
-          v-model="autoUpgradeDashboard"
-        />
+        <FluentSwitch v-model="autoUpgradeDashboard" />
       </SettingItem>
       <SettingItem :setting-key="k.autoDisconnectIdleUDP">
         <div class="setting-item-label">
@@ -46,11 +44,7 @@
             @mouseenter="showTip($event, $t('autoDisconnectIdleUDPTip'))"
           />
         </div>
-        <input
-          type="checkbox"
-          v-model="autoDisconnectIdleUDP"
-          class="toggle"
-        />
+        <FluentSwitch v-model="autoDisconnectIdleUDP" />
       </SettingItem>
       <SettingItem
         :setting-key="k.autoDisconnectIdleUDPTime"
@@ -59,9 +53,8 @@
         <div class="setting-item-label">
           {{ $t('autoDisconnectIdleUDPTime') }}
         </div>
-        <input
-          type="number"
-          class="input input-sm w-20"
+        <FluentNumberInput
+          class="w-20"
           v-model="autoDisconnectIdleUDPTime"
         />
         mins
@@ -74,18 +67,11 @@
             @mouseenter="showTip($event, $t('IPInfoAPITip'))"
           />
         </div>
-        <select
-          class="select select-sm min-w-24"
+        <FluentSelect
+          field-class="min-w-24"
           v-model="IPInfoAPI"
-        >
-          <option
-            v-for="opt in Object.values(IP_INFO_API)"
-            :key="opt"
-            :value="opt"
-          >
-            {{ opt }}
-          </option>
-        </select>
+          :options="Object.values(IP_INFO_API)"
+        />
       </SettingItem>
       <SettingItem :setting-key="k.geoipCountryDatabaseURL">
         <div class="setting-item-label">
@@ -122,11 +108,7 @@
         <div class="setting-item-label">
           {{ $t('scrollAnimationEffect') }}
         </div>
-        <input
-          type="checkbox"
-          v-model="scrollAnimationEffect"
-          class="toggle"
-        />
+        <FluentSwitch v-model="scrollAnimationEffect" />
       </SettingItem>
       <SettingItem
         :setting-key="k.swipeInPages"
@@ -135,11 +117,7 @@
         <div class="setting-item-label">
           {{ $t('swipeInPages') }}
         </div>
-        <input
-          type="checkbox"
-          v-model="swipeInPages"
-          class="toggle"
-        />
+        <FluentSwitch v-model="swipeInPages" />
       </SettingItem>
       <SettingItem
         :setting-key="k.swipeInTabs"
@@ -149,11 +127,7 @@
         <div class="setting-item-label">
           {{ $t('swipeInTabs') }}
         </div>
-        <input
-          type="checkbox"
-          v-model="swipeInTabs"
-          class="toggle"
-        />
+        <FluentSwitch v-model="swipeInTabs" />
       </SettingItem>
       <SettingItem
         :setting-key="k.disablePullToRefresh"
@@ -166,11 +140,7 @@
             @mouseenter="showTip($event, $t('disablePullToRefreshTip'))"
           />
         </div>
-        <input
-          type="checkbox"
-          v-model="disablePullToRefresh"
-          class="toggle"
-        />
+        <FluentSwitch v-model="disablePullToRefresh" />
       </SettingItem>
       <KeyboardShortcutsSettings />
       <SettingItem
@@ -184,11 +154,7 @@
             @mouseenter="showTip($event, $t('displayAllFeaturesTip'))"
           />
         </div>
-        <input
-          type="checkbox"
-          v-model="displayAllFeatures"
-          class="toggle"
-        />
+        <FluentSwitch v-model="displayAllFeatures" />
       </SettingItem>
     </div>
   </template>
@@ -198,6 +164,9 @@
 import { isSingboxBackend } from '@/assembly/backend'
 import { isSingBoxCore, upgradeUIAPI } from '@/assembly/version'
 import DashboardSettings from '@/components/common/DashboardSettings.vue'
+import FluentNumberInput from '@/components/common/FluentNumberInput.vue'
+import FluentSelect from '@/components/common/FluentSelect.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import KeyboardShortcutsSettings from '@/components/settings/general/KeyboardShortcutsSettings.vue'
 import LanguageSelect from '@/components/settings/general/LanguageSelect.vue'
 import SettingItem from '@/components/settings/SettingItem.vue'
@@ -208,7 +177,6 @@ import { IP_INFO_API } from '@/constant'
 import { handlerUpgradeSuccess } from '@/helper'
 import { useTooltip } from '@/helper/tooltip'
 import { isMiddleScreen } from '@/helper/utils'
-import { twMerge } from 'tailwind-merge'
 import {
   autoDisconnectIdleUDP,
   autoDisconnectIdleUDPTime,

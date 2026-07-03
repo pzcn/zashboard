@@ -11,8 +11,11 @@
           </span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button
-            class="btn btn-circle btn-ghost btn-sm z-30"
+          <fluent-button
+            appearance="transparent"
+            size="small"
+            icon-only
+            class="z-30"
             @click.stop="healthCheckClickHandler"
           >
             <span
@@ -23,16 +26,17 @@
               v-else
               class="h-3.5 w-3.5 opacity-60"
             />
-          </button>
-          <button
+          </fluent-button>
+          <fluent-button
             v-if="proxyProvider.vehicleType !== 'Inline'"
-            :class="
-              twMerge('btn btn-circle btn-ghost btn-sm z-30', isUpdating ? 'animate-spin' : '')
-            "
+            appearance="transparent"
+            size="small"
+            icon-only
+            :class="['z-30', isUpdating ? 'animate-spin' : '']"
             @click.stop="updateProviderClickHandler"
           >
             <ArrowPathIcon class="h-3.5 w-3.5 opacity-60" />
-          </button>
+          </fluent-button>
         </div>
       </div>
       <div class="mt-2 space-y-1.5">
@@ -79,7 +83,6 @@ import { proxyProviederList } from '@/assembly/proxies'
 import { ArrowPathIcon, BoltIcon } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
 import { toFinite } from 'lodash'
-import { twMerge } from 'tailwind-merge'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CollapseCard from '../common/CollapseCard.vue'

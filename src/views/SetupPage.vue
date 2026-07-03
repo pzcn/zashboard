@@ -16,34 +16,46 @@
 
       <div class="flex flex-col gap-1">
         <label class="text-sm">{{ $t('backendType') }}</label>
-        <div class="join w-full">
-          <button
-            class="btn btn-sm join-item flex-1"
-            :class="form.type === 'clash' ? 'btn-primary' : 'border-base-border border'"
-            @click="form.type = 'clash'"
-          >
-            {{ $t('clashApi') }}
-          </button>
-          <button
-            class="btn btn-sm join-item flex-1"
-            :class="form.type === 'singbox' ? 'btn-primary' : 'border-base-border border'"
-            @click="form.type = 'singbox'"
-          >
-            {{ $t('singboxApi') }}
-          </button>
-        </div>
+        <SegmentedControl
+          v-model="form.type"
+          block
+          :options="backendTypeOptions"
+        />
       </div>
 
       <div class="flex gap-2">
         <div class="flex w-24 flex-none flex-col gap-1">
           <label class="text-sm">{{ $t('protocol') }}</label>
-          <select
-            class="select select-sm w-full"
-            v-model="form.protocol"
-          >
-            <option value="http">HTTP</option>
-            <option value="https">HTTPS</option>
-          </select>
+          <div class="z-fluent-dropdown-field w-full">
+            <fluent-dropdown
+              ref="protocolDropdownRef"
+              appearance="outline"
+              size="small"
+              class="w-full"
+              :value="form.protocol"
+              @change="handleProtocolChange"
+            >
+              <fluent-listbox>
+                <fluent-dropdown-option
+                  value="http"
+                  text="HTTP"
+                  :selected="form.protocol === 'http'"
+                  @click="form.protocol = 'http'"
+                >
+                  HTTP
+                </fluent-dropdown-option>
+                <fluent-dropdown-option
+                  value="https"
+                  text="HTTPS"
+                  :selected="form.protocol === 'https'"
+                  @click="form.protocol = 'https'"
+                >
+                  HTTPS
+                </fluent-dropdown-option>
+              </fluent-listbox>
+            </fluent-dropdown>
+            <span class="z-fluent-dropdown-field-label">{{ form.protocol.toUpperCase() }}</span>
+          </div>
         </div>
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <label class="text-sm">{{ $t('host') }}</label>
@@ -92,19 +104,24 @@
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-sm">{{ $t('password') }}</label>
-        <input
+        <fluent-text-input
           type="password"
-          class="input input-sm w-full"
-          v-model="form.password"
+          appearance="outline"
+          control-size="small"
+          class="w-full"
+          :value="form.password"
+          @input="handlePasswordInput"
         />
       </div>
 
-      <button
-        class="btn btn-primary btn-sm w-full"
+      <fluent-button
+        appearance="primary"
+        size="small"
+        class="w-full"
         @click="handleSubmit(form)"
       >
         {{ $t('submit') }}
-      </button>
+      </fluent-button>
 
       <template v-if="backendList.length">
         <div class="text-base-content/50 mt-2 text-xs">{{ $t('backend') }}</div>
@@ -124,24 +141,36 @@
               <ChevronUpDownIcon
                 class="drag-handle text-base-content/30 ml-1 h-4 w-4 flex-none cursor-grab"
               />
-              <button
-                class="min-w-0 flex-1 truncate py-1.5 text-left text-sm"
+              <fluent-button
+                appearance="transparent"
+                size="small"
+                class="min-w-0 flex-1"
                 @click="selectBackend(element.uuid)"
               >
-                {{ getLabelFromBackend(element) }}
-              </button>
-              <button
-                class="btn btn-circle btn-ghost btn-xs text-base-content/40 hover:text-base-content opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                <span class="block truncate text-left text-sm">
+                  {{ getLabelFromBackend(element) }}
+                </span>
+              </fluent-button>
+              <fluent-button
+                class="text-base-content/40 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                appearance="transparent"
+                size="small"
+                shape="circular"
+                icon-only
                 @click="editBackend(element)"
               >
                 <PencilIcon class="h-4 w-4" />
-              </button>
-              <button
-                class="btn btn-circle btn-ghost btn-xs text-base-content/40 hover:text-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+              </fluent-button>
+              <fluent-button
+                class="text-base-content/40 hover:text-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+                appearance="transparent"
+                size="small"
+                shape="circular"
+                icon-only
                 @click="removeBackend(element.uuid)"
               >
                 <TrashIcon class="h-4 w-4" />
-              </button>
+              </fluent-button>
             </div>
           </template>
         </Draggable>
@@ -164,7 +193,9 @@
 
 <script setup lang="ts">
 import { isBackendAvailable, isSingboxChannelAvailable } from '@/assembly/backend'
+import { getFluentDropdownValue, setFluentDropdownValue } from '@/assets/fluent'
 import DashboardSettings from '@/components/common/DashboardSettings.vue'
+import SegmentedControl from '@/components/common/SegmentedControl.vue'
 import TextInput from '@/components/common/TextInput.vue'
 import EditBackendModal from '@/components/settings/backend/EditBackendModal.vue'
 import LanguageSelect from '@/components/settings/general/LanguageSelect.vue'
@@ -181,7 +212,7 @@ import {
   QuestionMarkCircleIcon,
   TrashIcon,
 } from '@heroicons/vue/24/outline'
-import { reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Draggable from 'vuedraggable'
 
@@ -196,6 +227,21 @@ const form = reactive({
   password: '',
   label: '',
 })
+const protocolDropdownRef = ref<(HTMLElement & { value: string | null }) | null>(null)
+
+const backendTypeOptions = computed(() => [
+  { value: 'clash', label: t('clashApi') },
+  { value: 'singbox', label: t('singboxApi') },
+])
+
+const syncProtocolDropdown = async () => {
+  await nextTick()
+  requestAnimationFrame(() => {
+    setFluentDropdownValue(protocolDropdownRef.value, form.protocol)
+  })
+}
+
+watch(() => form.protocol, syncProtocolDropdown, { immediate: true })
 
 const showEditModal = ref(false)
 const editingBackendUuid = ref('')
@@ -222,6 +268,14 @@ const selectBackend = (uuid: string) => {
 const editBackend = (backend: Backend) => {
   editingBackendUuid.value = backend.uuid
   showEditModal.value = true
+}
+
+const handleProtocolChange = (event: Event) => {
+  form.protocol = getFluentDropdownValue(event.currentTarget as HTMLElement) || 'http'
+}
+
+const handlePasswordInput = (event: Event) => {
+  form.password = (event.currentTarget as HTMLElement & { value?: string }).value || ''
 }
 
 type SetupForm = Omit<Backend, 'uuid'>

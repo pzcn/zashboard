@@ -5,8 +5,11 @@
         {{ $t('networkInfo') }}
       </div>
       <div class="flex gap-1">
-        <button
-          class="btn btn-ghost btn-xs btn-circle"
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          shape="circular"
+          icon-only
           @click="showPrivacy = !showPrivacy"
           @mouseenter="handlerShowPrivacyTip"
         >
@@ -18,13 +21,16 @@
             v-else
             class="h-3.5 w-3.5"
           />
-        </button>
-        <button
-          class="btn btn-ghost btn-xs btn-circle"
+        </fluent-button>
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          shape="circular"
+          icon-only
           @click="getIPs"
         >
           <BoltIcon class="h-3.5 w-3.5" />
-        </button>
+        </fluent-button>
       </div>
     </div>
 

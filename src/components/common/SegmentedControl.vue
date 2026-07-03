@@ -1,56 +1,38 @@
 <template>
-  <div
-    role="tablist"
-    :class="[
-      'ios-segment bg-base-300/50 inline-flex rounded-[0.625rem] p-[3px] align-middle',
-      block && 'flex w-full',
-    ]"
+  <fluent-tablist
+    appearance="subtle"
+    size="small"
+    :activeid="activeTabId"
+    :class="['z-segment', block && 'z-segment-block']"
+    @change="handleTabChange"
   >
-    <div
-      ref="containerRef"
-      class="relative flex flex-1 gap-0"
+    <fluent-tab
+      v-for="opt in options"
+      :id="segmentId(opt.value)"
+      :key="opt.value"
+      slot="tab"
+      :data-value="opt.value"
+      :class="['z-segment-item', block && 'z-segment-item-block']"
+      @click="select(opt.value)"
     >
-      <div
-        class="ios-segment-indicator bg-primary ring-base-content/5 pointer-events-none absolute top-0 bottom-0 left-0 rounded-[0.5rem] shadow-sm ring-1"
-        :class="ready ? 'ios-segment-indicator-ready' : 'opacity-0'"
-        :style="indicatorStyle"
-      ></div>
-      <button
-        v-for="opt in options"
-        ref="segmentRefs"
-        :key="opt.value"
-        :data-value="opt.value"
-        role="tab"
-        type="button"
-        :class="[
-          'ios-segment-item relative z-1 flex items-center justify-center gap-1 rounded-[0.5rem] px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-150',
-          modelValue === opt.value
-            ? 'text-primary-content'
-            : 'text-base-content/55 hover:text-base-content/80',
-          block && 'flex-1',
-        ]"
-        @click="select(opt.value)"
+      <component
+        :is="opt.icon"
+        v-if="opt.icon"
+        class="h-4 w-4"
+      />
+      <span v-if="opt.label">{{ opt.label }}</span>
+      <span
+        v-if="opt.count !== undefined && opt.count !== ''"
+        class="opacity-85"
       >
-        <component
-          :is="opt.icon"
-          v-if="opt.icon"
-          class="h-4 w-4"
-        />
-        <span v-if="opt.label">{{ opt.label }}</span>
-        <span
-          v-if="opt.count !== undefined && opt.count !== ''"
-          class="opacity-85"
-        >
-          ({{ opt.count }})
-        </span>
-      </button>
-    </div>
-  </div>
+        ({{ opt.count }})
+      </span>
+    </fluent-tab>
+  </fluent-tablist>
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-import { computed, nextTick, ref, watch, type Component } from 'vue'
+import { computed, type Component } from 'vue'
 
 export type SegmentOption = {
   value: string
@@ -74,37 +56,60 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
 }>()
 
-const containerRef = ref<HTMLDivElement>()
-const segmentRefs = ref<HTMLButtonElement[]>([])
-const { width } = useElementSize(containerRef)
-
-const indicatorLeft = ref(0)
-const indicatorWidth = ref(0)
-const ready = ref(false)
-
-const indicatorStyle = computed(() => ({
-  transform: `translateX(${indicatorLeft.value}px)`,
-  width: `${indicatorWidth.value}px`,
-}))
-
-const updateIndicator = async () => {
-  await nextTick()
-  const el = segmentRefs.value.find((s) => s.dataset.value === props.modelValue)
-  if (!el) return
-  indicatorLeft.value = el.offsetLeft
-  indicatorWidth.value = el.offsetWidth
-  if (!ready.value && indicatorWidth.value > 0) {
-    requestAnimationFrame(() => (ready.value = true))
-  }
-}
+const segmentId = (value: string) =>
+  `segment-${btoa(encodeURIComponent(value)).replace(/[+/]/g, '-').replace(/=+$/g, '')}`
 
 const select = (value: string) => {
   if (value === props.modelValue) return
   emit('update:modelValue', value)
 }
 
-watch(() => [props.modelValue, props.options, width.value], updateIndicator, {
-  immediate: true,
-  deep: true,
-})
+const activeTabId = computed(() => segmentId(props.modelValue))
+
+const handleTabChange = (event: Event) => {
+  const tab = (event as CustomEvent<HTMLElement>).detail
+  const value = tab?.dataset?.value
+
+  if (value) {
+    select(value)
+  }
+}
 </script>
+
+<style scoped>
+.z-segment {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorSubtleBackgroundHover);
+  vertical-align: middle;
+}
+
+.z-segment-block {
+  display: flex;
+  width: 100%;
+}
+
+.z-segment-item {
+  min-width: max-content;
+  color: var(--colorNeutralForeground2);
+  white-space: nowrap;
+}
+
+.z-segment-item-block {
+  flex: 1;
+}
+
+.z-segment-item[aria-selected='true'] {
+  color: var(--colorNeutralForegroundOnBrand);
+}
+
+.z-segment-item::part(content) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacingHorizontalXS);
+}
+</style>

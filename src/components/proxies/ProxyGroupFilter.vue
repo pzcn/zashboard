@@ -3,32 +3,41 @@
     class="relative flex items-center"
     @click.stop
   >
-    <button
+    <fluent-button
       v-if="!showInput"
-      class="btn btn-circle btn-ghost btn-xs text-base-content/70 hover:text-base-content opacity-0 transition-all duration-200 group-hover:opacity-100 [@media(any-pointer:coarse)]:opacity-100"
+      appearance="transparent"
+      size="small"
+      icon-only
+      class="text-base-content/70 hover:text-base-content opacity-0 transition-all duration-200 group-hover:opacity-100 [@media(any-pointer:coarse)]:opacity-100"
       @click.stop="handlerShowInput"
     >
       <MagnifyingGlassIcon class="h-3.5 w-3.5" />
-    </button>
+    </fluent-button>
     <div
       class="relative min-w-0 flex-1 overflow-hidden transition-all duration-200 ease-out"
       :class="showInput ? 'max-w-32 opacity-100' : 'max-w-0 opacity-0'"
     >
-      <input
+      <fluent-text-input
         ref="inputRef"
-        v-model="keyword"
         type="text"
-        class="border-base-300 h-7 w-full min-w-0 border-b text-xs outline-none"
+        appearance="outline"
+        control-size="small"
+        class="h-7 w-full min-w-0 text-xs"
+        :value="keyword"
         :placeholder="placeholder || `${t('search')} | Regex`"
+        @input="keyword = textInputValue($event)"
         @blur="handlerBlur"
         @keydown.escape="handlerReset"
       />
-      <button
-        class="btn btn-ghost btn-circle btn-xs absolute top-1/2 right-0 h-5 min-h-5 w-5 -translate-y-1/2 p-0"
+      <fluent-button
+        appearance="transparent"
+        size="small"
+        icon-only
+        class="absolute top-1/2 right-0 h-5 w-5 -translate-y-1/2"
         @click.stop="handlerReset"
       >
         <XMarkIcon class="h-3 w-3" />
-      </button>
+      </fluent-button>
     </div>
   </div>
 </template>
@@ -45,7 +54,9 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const inputRef = ref<HTMLInputElement | null>(null)
+const inputRef = ref<(HTMLElement & { focus: () => void }) | null>(null)
+const textInputValue = (event: Event): string =>
+  (event.currentTarget as HTMLElement & { value?: string }).value || ''
 const keyword = computed({
   get: () => proxyGroupFilterMap.value[props.groupName] ?? '',
   set: (value: string) => {

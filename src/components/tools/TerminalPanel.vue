@@ -2,13 +2,15 @@
   <div class="bg-base-100 flex h-full flex-col">
     <!-- Header: close, session tabs, new-session menu -->
     <div class="flex items-center gap-2 p-2 sm:px-4">
-      <button
-        class="btn btn-sm btn-circle btn-ghost"
+      <fluent-button
+        appearance="transparent"
+        size="small"
+        icon-only
         :aria-label="$t('disconnect')"
         @click="emit('close')"
       >
         <XMarkIcon class="h-5 w-5" />
-      </button>
+      </fluent-button>
 
       <div class="tabs-box tabs tabs-xs min-w-0 flex-1 overflow-x-auto">
         <a
@@ -19,32 +21,39 @@
           @click="activeId = s.id"
         >
           <span class="max-w-32 truncate">{{ sessionTitle(s) }}</span>
-          <button
+          <fluent-button
+            appearance="transparent"
+            size="small"
+            icon-only
             class="hover:text-error"
             :aria-label="$t('disconnect')"
             @click.stop="closeSession(s.id)"
           >
             <XMarkIcon class="h-3 w-3" />
-          </button>
+          </fluent-button>
         </a>
       </div>
 
-      <button
-        class="btn btn-sm btn-circle btn-ghost"
+      <fluent-button
+        appearance="transparent"
+        size="small"
+        icon-only
         :aria-label="$t('terminalSettings')"
         @click="settingsOpen = true"
       >
         <Cog6ToothIcon class="h-5 w-5" />
-      </button>
+      </fluent-button>
 
       <div class="dropdown dropdown-end">
-        <button
+        <fluent-button
           tabindex="0"
-          class="btn btn-sm btn-circle btn-ghost"
+          appearance="transparent"
+          size="small"
+          icon-only
           :aria-label="$t('newSession')"
         >
           <PlusIcon class="h-5 w-5" />
-        </button>
+        </fluent-button>
         <ul
           tabindex="0"
           class="dropdown-content menu bg-base-200 rounded-box z-30 w-56 p-1 shadow"

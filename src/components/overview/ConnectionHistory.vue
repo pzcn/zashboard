@@ -8,12 +8,14 @@
         class="text-base-content/60 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase"
       >
         {{ $t('totalConnections') }}
-        <button
-          class="btn btn-ghost btn-xs btn-circle"
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          icon-only
           @click="showClearDialog = true"
         >
           <TrashIcon class="h-3.5 w-3.5" />
-        </button>
+        </fluent-button>
         <QuestionMarkCircleIcon
           class="h-3.5 w-3.5 cursor-pointer"
           @mouseenter="showTip($event, totalConnectionsTip)"
@@ -26,39 +28,19 @@
       >
         <div class="flex items-center gap-2">
           <span class="text-base-content/60 text-xs">{{ $t('aggregateBy') }}</span>
-          <select
+          <FluentSelect
             v-model="aggregationType"
-            class="select select-bordered select-sm w-32"
-          >
-            <option :value="ConnectionHistoryType.SourceIP">
-              {{ $t('aggregateBySourceIP') }}
-            </option>
-            <option :value="ConnectionHistoryType.Destination">
-              {{ $t('aggregateByDestination') }}
-            </option>
-            <option :value="ConnectionHistoryType.Process">{{ $t('aggregateByProcess') }}</option>
-            <option :value="ConnectionHistoryType.Outbound">
-              {{ $t('aggregateByOutbound') }}
-            </option>
-          </select>
+            field-class="w-32"
+            :options="aggregationOptions"
+          />
         </div>
         <div class="flex items-center gap-2">
           <span class="text-base-content/60 text-xs">{{ $t('autoCleanupInterval') }}</span>
-          <select
+          <FluentSelect
             v-model="autoCleanupInterval"
-            class="select select-bordered select-sm w-28"
-          >
-            <option :value="AutoCleanupInterval.Never">
-              {{ $t('autoCleanupIntervalNever') }}
-            </option>
-            <option :value="AutoCleanupInterval.Week">{{ $t('autoCleanupIntervalWeek') }}</option>
-            <option :value="AutoCleanupInterval.Month">
-              {{ $t('autoCleanupIntervalMonth') }}
-            </option>
-            <option :value="AutoCleanupInterval.Quarter">
-              {{ $t('autoCleanupIntervalQuarter') }}
-            </option>
-          </select>
+            field-class="w-28"
+            :options="autoCleanupOptions"
+          />
         </div>
       </div>
     </div>
@@ -173,18 +155,20 @@
           {{ $t('clearConnectionHistoryConfirm') }}
         </p>
         <div class="flex justify-end gap-2">
-          <button
-            class="btn btn-sm"
+          <fluent-button
+            appearance="outline"
+            size="small"
             @click="showClearDialog = false"
           >
             {{ $t('cancel') }}
-          </button>
-          <button
-            class="btn btn-error btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="primary"
+            size="small"
             @click="handleClearHistory"
           >
             {{ $t('confirm') }}
-          </button>
+          </fluent-button>
         </div>
       </div>
     </DialogWrapper>
@@ -224,6 +208,7 @@ import dayjs from 'dayjs'
 import { computed, h, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DialogWrapper from '../common/DialogWrapper.vue'
+import FluentSelect from '../common/FluentSelect.vue'
 import ProxyName from '../proxies/ProxyName.vue'
 
 const { t, locale } = useI18n()
@@ -235,6 +220,19 @@ enum AutoCleanupInterval {
   Month = 'month',
   Quarter = 'quarter',
 }
+
+const aggregationOptions = computed(() => [
+  { label: t('aggregateBySourceIP'), value: ConnectionHistoryType.SourceIP },
+  { label: t('aggregateByDestination'), value: ConnectionHistoryType.Destination },
+  { label: t('aggregateByProcess'), value: ConnectionHistoryType.Process },
+  { label: t('aggregateByOutbound'), value: ConnectionHistoryType.Outbound },
+])
+const autoCleanupOptions = computed(() => [
+  { label: t('autoCleanupIntervalNever'), value: AutoCleanupInterval.Never },
+  { label: t('autoCleanupIntervalWeek'), value: AutoCleanupInterval.Week },
+  { label: t('autoCleanupIntervalMonth'), value: AutoCleanupInterval.Month },
+  { label: t('autoCleanupIntervalQuarter'), value: AutoCleanupInterval.Quarter },
+])
 
 interface ConnectionHistoryData {
   key: string

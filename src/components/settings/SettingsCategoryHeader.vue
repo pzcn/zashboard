@@ -6,22 +6,28 @@
     <SettingVisibilityToggle :setting-key="item.key" />
     <span class="flex-1">{{ $t(item.label) }}</span>
     <template v-if="settingsEditMode">
-      <button
+      <fluent-button
         type="button"
-        class="btn btn-ghost btn-xs btn-circle"
+        appearance="transparent"
+        size="small"
+        shape="circular"
+        icon-only
         :title="$t('moveUp')"
         @click="moveSettingsCategory(item.key, -1)"
       >
         <ChevronUpIcon class="h-4 w-4" />
-      </button>
-      <button
+      </fluent-button>
+      <fluent-button
         type="button"
-        class="btn btn-ghost btn-xs btn-circle"
+        appearance="transparent"
+        size="small"
+        shape="circular"
+        icon-only
         :title="$t('moveDown')"
         @click="moveSettingsCategory(item.key, 1)"
       >
         <ChevronDownIcon class="h-4 w-4" />
-      </button>
+      </fluent-button>
     </template>
   </div>
 </template>

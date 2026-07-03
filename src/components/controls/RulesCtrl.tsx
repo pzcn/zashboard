@@ -19,6 +19,7 @@ import { computed, defineComponent, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CtrlsBar from '../common/CtrlsBar.vue'
 import DialogWrapper from '../common/DialogWrapper.vue'
+import FluentSwitch from '../common/FluentSwitch.vue'
 import SegmentedControl from '../common/SegmentedControl.vue'
 import TextInput from '../common/TextInput.vue'
 
@@ -88,12 +89,14 @@ export default defineComponent({
         />
       )
       const upgradeAllIcon = rulesTabShow.value === RULE_TAB_TYPE.PROVIDER && (
-        <button
-          class="btn btn-circle btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
+          icon-only={true}
           onClick={handlerClickUpgradeAllProviders}
         >
           <ArrowPathIcon class={['h-4 w-4', isUpgrading.value && 'animate-spin']} />
-        </button>
+        </fluent-button>
       )
 
       const searchInput = (
@@ -107,12 +110,14 @@ export default defineComponent({
 
       const settingsModal = (
         <>
-          <button
-            class={'btn btn-circle btn-sm'}
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
           <DialogWrapper
             v-model={settingsModel.value}
             title={t('ruleSettings')}
@@ -121,26 +126,23 @@ export default defineComponent({
               <div class="settings-grid">
                 <div class="setting-item">
                   <div class="setting-item-label">{t('displaySelectedNode')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={displayNowNodeInRule.value}
+                  <FluentSwitch
+                    modelValue={displayNowNodeInRule.value}
+                    onUpdate:modelValue={(value) => (displayNowNodeInRule.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('displayLatencyNumber')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={displayLatencyInRule.value}
+                  <FluentSwitch
+                    modelValue={displayLatencyInRule.value}
+                    onUpdate:modelValue={(value) => (displayLatencyInRule.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('disconnectOnRuleDisable')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={disconnectOnRuleDisable.value}
+                  <FluentSwitch
+                    modelValue={disconnectOnRuleDisable.value}
+                    onUpdate:modelValue={(value) => (disconnectOnRuleDisable.value = value)}
                   />
                 </div>
               </div>

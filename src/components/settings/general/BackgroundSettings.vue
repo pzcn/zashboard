@@ -10,20 +10,26 @@
         :clearable="true"
         @update:modelValue="handlerBackgroundURLChange"
       />
-      <button
-        class="btn join-item btn-sm"
+      <fluent-button
+        class="join-item"
+        appearance="outline"
+        size="small"
+        icon-only
         @click="handlerClickUpload"
       >
         <ArrowUpTrayIcon class="h-4 w-4" />
-      </button>
+      </fluent-button>
     </div>
-    <button
-      class="btn btn-circle join-item btn-sm"
+    <fluent-button
       v-if="customBackgroundURL"
+      class="join-item"
+      appearance="outline"
+      size="small"
+      icon-only
       @click="displayBgProperty = !displayBgProperty"
     >
       <AdjustmentsHorizontalIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
     <input
       ref="inputFileRef"
       type="file"
@@ -39,12 +45,11 @@
     <div class="setting-item-label">
       {{ $t('transparent') }}
     </div>
-    <input
-      type="range"
-      min="0"
-      max="100"
+    <FluentSlider
       v-model="dashboardTransparent"
-      class="range max-w-64"
+      class="max-w-64"
+      :min="0"
+      :max="100"
       @touchstart.passive.stop
       @touchmove.passive.stop
       @touchend.passive.stop
@@ -57,12 +62,11 @@
     <div class="setting-item-label">
       {{ $t('blurIntensity') }}
     </div>
-    <input
-      type="range"
-      min="0"
-      max="40"
+    <FluentSlider
       v-model="blurIntensity"
-      class="range max-w-64"
+      class="max-w-64"
+      :min="0"
+      :max="40"
       @touchstart.stop
       @touchmove.stop
       @touchend.stop
@@ -72,6 +76,7 @@
 
 <script setup lang="ts">
 import SettingItem from '@/components/settings/SettingItem.vue'
+import FluentSlider from '@/components/common/FluentSlider.vue'
 import { GENERAL_ITEM_KEYS } from '@/config/settingsItems'
 import { deleteBase64FromIndexedDB, LOCAL_IMAGE, saveBase64ToIndexedDB } from '@/helper/indexeddb'
 import {

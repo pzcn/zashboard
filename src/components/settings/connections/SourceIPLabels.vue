@@ -8,12 +8,14 @@
       {{ $t('sourceIPLabels') }}
       <template v-if="sourceIPLabelList.length"> ({{ sourceIPLabelList.length }}) </template>
     </div>
-    <button
-      class="btn btn-sm"
+    <fluent-button
+      appearance="outline"
+      size="small"
+      icon-only
       @click="dialogVisible = true"
     >
       <PencilSquareIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
   </SettingItem>
   <div
     v-else-if="showTrigger"
@@ -23,12 +25,14 @@
       {{ $t('sourceIPLabels') }}
       <template v-if="sourceIPLabelList.length"> ({{ sourceIPLabelList.length }}) </template>
     </div>
-    <button
-      class="btn btn-sm"
+    <fluent-button
+      appearance="outline"
+      size="small"
+      icon-only
       @click="dialogVisible = true"
     >
       <PencilSquareIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
   </div>
 
   <DialogWrapper
@@ -45,12 +49,15 @@
             <TagIcon class="h-4 w-4 shrink-0" />
           </template>
           <template #default>
-            <button
-              class="btn btn-circle btn-sm"
+            <fluent-button
+              appearance="primary"
+              size="small"
+              shape="circular"
+              icon-only
               @click="() => handlerLabelAdd()"
             >
               <PlusIcon class="h-4 w-4" />
-            </button>
+            </fluent-button>
           </template>
         </SourceIPInput>
       </div>
@@ -75,12 +82,15 @@
                 <ChevronUpDownIcon class="drag-handle h-4 w-4 shrink-0 cursor-grab" />
               </template>
               <template #default>
-                <button
-                  class="btn btn-circle btn-ghost btn-sm"
+                <fluent-button
+                  appearance="transparent"
+                  size="small"
+                  shape="circular"
+                  icon-only
                   @click="() => handlerLabelRemove(sourceIP.id)"
                 >
                   <TrashIcon class="h-4 w-4" />
-                </button>
+                </fluent-button>
               </template>
             </SourceIPInput>
           </div>

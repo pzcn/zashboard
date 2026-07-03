@@ -14,14 +14,17 @@
           :options="segmentOptions"
           @update:model-value="(key) => emit('menu-click', key as SETTINGS_MENU_KEY)"
         />
-        <button
-          class="btn btn-circle btn-sm my-auto"
-          :class="settingsEditMode ? 'btn-primary' : ''"
+        <fluent-button
+          class="my-auto"
+          :appearance="settingsEditMode ? 'primary' : 'outline'"
+          size="small"
+          shape="circular"
+          icon-only
           :title="$t('settingsVisibility')"
           @click="settingsEditMode = !settingsEditMode"
         >
           <Cog6ToothIcon class="h-4 w-4" />
-        </button>
+        </fluent-button>
       </div>
     </div>
   </CtrlsBar>

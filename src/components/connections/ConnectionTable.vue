@@ -64,9 +64,11 @@
                   v-if="header.column.getIsSorted() === 'desc'"
                 />
                 <div>
-                  <button
+                  <fluent-button
                     v-if="header.column.getCanGroup()"
-                    class="btn btn-xs btn-circle btn-ghost"
+                    appearance="transparent"
+                    size="small"
+                    icon-only
                     @click.stop="() => header.column.getToggleGroupingHandler()()"
                   >
                     <MagnifyingGlassMinusIcon
@@ -77,13 +79,15 @@
                       v-else
                       class="h-4 w-4"
                     />
-                  </button>
-                  <button
+                  </fluent-button>
+                  <fluent-button
                     v-if="
                       header.column.id === CONNECTIONS_TABLE_ACCESSOR_KEY.Host ||
                       header.column.id === CONNECTIONS_TABLE_ACCESSOR_KEY.SniffHost
                     "
-                    class="btn btn-xs btn-circle btn-ghost"
+                    appearance="transparent"
+                    size="small"
+                    icon-only
                     @click.stop="() => handlePinColumn(header.column)"
                   >
                     <MapPinIcon
@@ -94,7 +98,7 @@
                       v-else
                       class="h-4 w-4"
                     />
-                  </button>
+                  </fluent-button>
                 </div>
               </div>
               <div
@@ -317,10 +321,12 @@ const columns: ColumnDef<Connection>[] = [
     id: CONNECTIONS_TABLE_ACCESSOR_KEY.Close,
     cell: ({ row }) => {
       const closeButton = h(
-        'button',
+        'fluent-button',
         {
-          class: 'btn btn-xs btn-circle',
-          onClick: (e) => {
+          appearance: 'transparent',
+          size: 'small',
+          'icon-only': true,
+          onClick: (e: MouseEvent) => {
             const connection = row.original
 
             e.stopPropagation()
@@ -336,10 +342,12 @@ const columns: ColumnDef<Connection>[] = [
 
       if (getConnectionSmartBlock(row.original) === 'normal') {
         const degradeButton = h(
-          'button',
+          'fluent-button',
           {
-            class: 'btn btn-xs btn-circle',
-            onClick: (e) => {
+            appearance: 'transparent',
+            size: 'small',
+            'icon-only': true,
+            onClick: (e: MouseEvent) => {
               const connection = row.original
 
               e.stopPropagation()

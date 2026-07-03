@@ -47,6 +47,9 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import CtrlsBar from '../common/CtrlsBar.vue'
 import DialogWrapper from '../common/DialogWrapper.vue'
+import FluentNumberInput from '../common/FluentNumberInput.vue'
+import FluentSelect from '../common/FluentSelect.vue'
+import FluentSwitch from '../common/FluentSwitch.vue'
 import SegmentedControl from '../common/SegmentedControl.vue'
 import TextInput from '../common/TextInput.vue'
 
@@ -89,9 +92,17 @@ export default defineComponent({
     const needTranslateModes = computed(() => {
       return every(modeList.value, (mode) => defaultModes.includes(mode.toLowerCase()))
     })
+    const modeOptions = computed(() =>
+      modeList.value.map((mode) => ({
+        label: needTranslateModes.value ? t(mode.toLowerCase()) : mode,
+        value: mode,
+      })),
+    )
+    const proxySortOptions = computed(() =>
+      Object.values(PROXY_SORT_TYPE).map((type) => ({ label: t(type), value: type })),
+    )
 
-    const handlerModeChange = (e: Event) => {
-      const mode = (e.target as HTMLSelectElement).value
+    const handlerModeChange = (mode: string) => {
       updateConfigs({ mode })
       if (isSingBoxCore.value && automaticDisconnection.value) {
         activeConnections.value.forEach((connection) => {
@@ -151,52 +162,41 @@ export default defineComponent({
         />
       )
       const upgradeAllIcon = proxiesTabShow.value === PROXY_TAB_TYPE.PROVIDER && (
-        <button
-          class="btn btn-circle btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
+          icon-only={true}
           onClick={handlerClickUpdateAllProviders}
         >
           <ArrowPathIcon class={['h-4 w-4', isUpgrading.value && 'animate-spin']} />
-        </button>
+        </fluent-button>
       )
       const modeSelect = configs.value && (
-        <select
-          class={['select select-sm', isLargeCtrlsBar.value ? 'min-w-40' : 'min-w-24']}
-          v-model={configs.value.mode}
-          onChange={handlerModeChange}
-        >
-          {modeList.value.map((mode) => {
-            return (
-              <option
-                key={mode}
-                value={mode}
-              >
-                {needTranslateModes.value ? t(mode.toLowerCase()) : mode}
-              </option>
-            )
-          })}
-        </select>
+        <FluentSelect
+          modelValue={configs.value.mode}
+          onUpdate:modelValue={(value) => {
+            if (!configs.value) return
+            const mode = String(value)
+            configs.value.mode = mode
+            handlerModeChange(mode)
+          }}
+          fieldClass={isLargeCtrlsBar.value ? 'min-w-40' : 'min-w-24'}
+          options={modeOptions.value}
+        />
       )
       const sort = (
-        <select
-          class={['select select-sm']}
-          v-model={proxySortType.value}
-        >
-          {Object.values(PROXY_SORT_TYPE).map((type) => {
-            return (
-              <option
-                key={type}
-                value={type}
-              >
-                {t(type)}
-              </option>
-            )
-          })}
-        </select>
+        <FluentSelect
+          modelValue={proxySortType.value}
+          onUpdate:modelValue={(value) => (proxySortType.value = value as PROXY_SORT_TYPE)}
+          options={proxySortOptions.value}
+        />
       )
 
       const latencyTestAll = (
-        <button
-          class="btn btn-circle btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
+          icon-only={true}
           onClick={handlerClickLatencyTestAll}
         >
           {isAllLatencyTesting.value ? (
@@ -204,13 +204,15 @@ export default defineComponent({
           ) : (
             <BoltIcon class="h-4 w-4" />
           )}
-        </button>
+        </fluent-button>
       )
 
       const toggleCollapseAll = (
-        <button
+        <fluent-button
+          appearance="outline"
+          size="small"
+          icon-only={true}
           class={[
-            'btn btn-circle btn-sm',
             twoColumnProxyGroup.value &&
               proxiesTabShow.value === PROXY_TAB_TYPE.PROXIES &&
               'max-sm:hidden',
@@ -222,7 +224,7 @@ export default defineComponent({
           ) : (
             <ChevronDownIcon class="h-4 w-4" />
           )}
-        </button>
+        </fluent-button>
       )
 
       const searchPlaceholder = isProxyNodeSearchMode.value
@@ -230,8 +232,11 @@ export default defineComponent({
         : `${t('searchProxyGroup')} | Regex`
       const searchInput = (
         <div class={['relative w-32 flex-1', isLargeCtrlsBar.value && 'max-w-80']}>
-          <button
-            class="btn btn-circle btn-ghost btn-xs absolute top-1/2 left-1 z-20 h-6 min-h-6 w-6 -translate-y-1/2 p-0"
+          <fluent-button
+            appearance="transparent"
+            size="small"
+            icon-only={true}
+            class="absolute top-1/2 left-1 z-20 h-6 w-6 -translate-y-1/2"
             title={
               isProxyNodeSearchMode.value ? t('proxySearchModeGlobal') : t('proxySearchModeGroup')
             }
@@ -242,7 +247,7 @@ export default defineComponent({
             ) : (
               <RectangleGroupIcon class="h-3.5 w-3.5" />
             )}
-          </button>
+          </fluent-button>
           <TextInput
             v-model={proxiesFilter.value}
             placeholder={searchPlaceholder}
@@ -254,12 +259,14 @@ export default defineComponent({
 
       const settingsModal = (
         <>
-          <button
-            class="btn btn-circle btn-sm"
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
           <DialogWrapper
             v-model={settingsModel.value}
             title={t('proxySettings')}
@@ -273,81 +280,76 @@ export default defineComponent({
                 {hasSmartGroup.value && (
                   <div class="setting-item">
                     <div class="setting-item-label">{t('useSmartGroupSort')}</div>
-                    <input
-                      class="toggle toggle-sm"
-                      type="checkbox"
-                      v-model={useSmartGroupSort.value}
+                    <FluentSwitch
+                      modelValue={useSmartGroupSort.value}
+                      onUpdate:modelValue={(value) => (useSmartGroupSort.value = value)}
                     />
                   </div>
                 )}
                 <div class="setting-item">
                   <div class="setting-item-label">{t('groupProxiesByProvider')}</div>
-                  <input
-                    type="checkbox"
-                    class="toggle toggle-sm"
-                    v-model={groupProxiesByProvider.value}
+                  <FluentSwitch
+                    modelValue={groupProxiesByProvider.value}
+                    onUpdate:modelValue={(value) => (groupProxiesByProvider.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('unavailableProxy')}</div>
-                  <input
-                    type="checkbox"
-                    class="toggle toggle-sm"
-                    v-model={hideUnavailableProxies.value}
+                  <FluentSwitch
+                    modelValue={hideUnavailableProxies.value}
+                    onUpdate:modelValue={(value) => (hideUnavailableProxies.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('manageHiddenGroup')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={manageHiddenGroup.value}
+                  <FluentSwitch
+                    modelValue={manageHiddenGroup.value}
+                    onUpdate:modelValue={(value) => (manageHiddenGroup.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('automaticDisconnection')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={automaticDisconnection.value}
+                  <FluentSwitch
+                    modelValue={automaticDisconnection.value}
+                    onUpdate:modelValue={(value) => (automaticDisconnection.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('displayFinalOutbound')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={displayFinalOutbound.value}
+                  <FluentSwitch
+                    modelValue={displayFinalOutbound.value}
+                    onUpdate:modelValue={(value) => (displayFinalOutbound.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('disableProxiesPageTextSelect')}</div>
-                  <input
-                    class="toggle toggle-sm"
-                    type="checkbox"
-                    v-model={disableProxiesPageTextSelect.value}
+                  <FluentSwitch
+                    modelValue={disableProxiesPageTextSelect.value}
+                    onUpdate:modelValue={(value) => (disableProxiesPageTextSelect.value = value)}
                   />
                 </div>
                 <div class="setting-item">
                   <div class="setting-item-label">{t('minProxyCardWidth')}</div>
                   <div class="join">
-                    <input
-                      class="input input-sm join-item w-20"
-                      type="number"
-                      v-model={minProxyCardWidth.value}
+                    <FluentNumberInput
+                      modelValue={minProxyCardWidth.value}
+                      onUpdate:modelValue={(value) => (minProxyCardWidth.value = value)}
                     />
-                    <button
-                      class="btn join-item btn-sm"
+                    <fluent-button
+                      appearance="outline"
+                      size="small"
+                      class="join-item"
                       onClick={handlerResetProxyCardWidth}
                     >
                       {t('reset')}
-                    </button>
+                    </fluent-button>
                   </div>
                 </div>
               </div>
               <div class="divider m-0"></div>
-              <button
-                class="btn btn-block"
+              <fluent-button
+                appearance="outline"
+                class="w-full"
                 onClick={() => {
                   settingsModel.value = false
                   router.push({
@@ -357,7 +359,7 @@ export default defineComponent({
                 }}
               >
                 {t('moreSettings')}
-              </button>
+              </fluent-button>
             </div>
           </DialogWrapper>
         </>

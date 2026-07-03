@@ -6,11 +6,14 @@
     <div class="flex flex-col gap-4 p-2">
       <div class="flex flex-col gap-2">
         <label class="text-sm font-medium">{{ $t('configFilePath') }}</label>
-        <input
-          class="input input-bordered input-sm w-full"
+        <fluent-text-input
+          class="w-full"
           type="text"
-          v-model="configPath"
+          appearance="outline"
+          control-size="small"
+          :value="configPath"
           :placeholder="$t('configFilePathPlaceholder')"
+          @input="handleConfigPathInput"
         />
       </div>
 
@@ -18,27 +21,28 @@
 
       <div class="flex flex-col gap-2">
         <label class="text-sm font-medium">{{ $t('configPayload') }}</label>
-        <textarea
-          class="textarea textarea-bordered w-full font-mono text-xs"
+        <fluent-text-area
+          class="z-fluent-textarea w-full font-mono text-xs"
+          appearance="outline"
+          block
           rows="10"
-          v-model="configPayload"
+          resize="vertical"
+          :value="configPayload"
           :placeholder="$t('configPayloadPlaceholder')"
-        ></textarea>
+          @input="handleConfigPayloadInput"
+        ></fluent-text-area>
       </div>
 
       <div class="setting-item">
         <label class="label cursor-pointer gap-2">
           <span class="text-sm">{{ $t('forceUpdate') }}</span>
-          <input
-            class="toggle toggle-sm"
-            type="checkbox"
-            v-model="forceUpdate"
-          />
+          <FluentSwitch v-model="forceUpdate" />
         </label>
       </div>
 
-      <button
-        class="btn btn-primary btn-sm"
+      <fluent-button
+        appearance="primary"
+        size="small"
         :disabled="isUpdating || (!configPath && !configPayload)"
         @click="handleUpdateConfigs"
       >
@@ -47,7 +51,7 @@
           class="loading loading-spinner loading-md"
         ></span>
         {{ $t('updateConfigs') }}
-      </button>
+      </fluent-button>
     </div>
   </DialogWrapper>
 </template>
@@ -59,6 +63,7 @@ import { fetchConfigs } from '@/assembly/config'
 import { fetchProxies } from '@/assembly/proxies'
 import { fetchRules } from '@/assembly/rules'
 import { ref } from 'vue'
+import FluentSwitch from '../../common/FluentSwitch.vue'
 import DialogWrapper from '../../common/DialogWrapper.vue'
 
 const modalValue = defineModel<boolean>()
@@ -71,6 +76,14 @@ const reloadAll = () => {
   fetchConfigs()
   fetchRules()
   fetchProxies()
+}
+
+const handleConfigPathInput = (event: Event) => {
+  configPath.value = (event.currentTarget as HTMLElement & { value?: string }).value || ''
+}
+
+const handleConfigPayloadInput = (event: Event) => {
+  configPayload.value = (event.currentTarget as HTMLElement & { value?: string }).value || ''
 }
 
 const handleUpdateConfigs = async () => {

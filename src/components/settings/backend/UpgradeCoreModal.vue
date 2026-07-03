@@ -4,8 +4,8 @@
     :title="$t('upgradeCore')"
   >
     <div class="flex flex-col gap-2 p-2">
-      <button
-        class="btn btn-primary"
+      <fluent-button
+        appearance="primary"
         :disabled="isCoreUpgrading && upgradingType !== 'auto'"
         @click="handlerClickUpgradeCore('auto')"
       >
@@ -14,9 +14,9 @@
           class="loading loading-spinner loading-md"
         ></span>
         {{ $t('upgradeCore') }}
-      </button>
-      <button
-        class="btn"
+      </fluent-button>
+      <fluent-button
+        appearance="outline"
         :disabled="isCoreUpgrading && upgradingType !== 'release'"
         @click="handlerClickUpgradeCore('release')"
       >
@@ -26,9 +26,9 @@
         ></span>
 
         {{ $t('upgradeToRelease') }}
-      </button>
-      <button
-        class="btn"
+      </fluent-button>
+      <fluent-button
+        appearance="outline"
         :disabled="isCoreUpgrading && upgradingType !== 'alpha'"
         @click="handlerClickUpgradeCore('alpha')"
       >
@@ -37,7 +37,7 @@
           class="loading loading-spinner loading-md"
         ></span>
         {{ $t('upgradeToAlpha') }}
-      </button>
+      </fluent-button>
     </div>
   </DialogWrapper>
 </template>

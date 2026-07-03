@@ -65,64 +65,47 @@
     <div class="grid grid-cols-1 gap-2 pb-12 md:grid-cols-3">
       <div>
         depth
-        <input
-          class="toggle"
-          v-model="depth"
-          type="checkbox"
-        />
+        <FluentSwitch v-model="depth" />
       </div>
       <div>
         noise
-        <input
-          class="toggle"
-          v-model="noise"
-          type="checkbox"
-        />
+        <FluentSwitch v-model="noise" />
       </div>
       <div>
         dark
-        <input
-          class="toggle"
-          v-model="dark"
-          type="checkbox"
-        />
+        <FluentSwitch v-model="dark" />
       </div>
     </div>
     <div
       class="bg-base-100 border-base-200 absolute right-0 bottom-0 left-0 flex gap-2 border-t p-2 pt-2"
     >
-      <select
-        class="select select-sm w-26"
+      <FluentSelect
+        field-class="w-28"
         v-model="applyFrom"
-      >
-        <option
-          v-for="opt in ALL_THEME"
-          :key="opt"
-          :value="opt"
-        >
-          {{ opt }}
-        </option>
-      </select>
-      <button
-        class="btn btn-sm"
+        :options="ALL_THEME"
+      />
+      <fluent-button
+        appearance="outline"
+        size="small"
         @click="resetCustomTheme"
       >
         {{ $t('reset') }}
-      </button>
+      </fluent-button>
       <div class="flex-1"></div>
-      <a
-        class="btn btn-sm"
-        href="https://daisyui.com/theme-generator/"
-        target="_blank"
+      <fluent-button
+        appearance="outline"
+        size="small"
+        @click="openThemeGenerator"
       >
         {{ $t('moreDetails') }}
-      </a>
-      <button
-        class="btn btn-sm btn-primary"
+      </fluent-button>
+      <fluent-button
+        appearance="primary"
+        size="small"
         @click="handlerCustomThemeSave"
       >
         {{ $t('save') }}
-      </button>
+      </fluent-button>
     </div>
   </DialogWrapper>
 </template>
@@ -134,6 +117,8 @@ import { customThemes, darkTheme, defaultTheme } from '@/store/settings'
 import { v4 as uuid } from 'uuid'
 import { computed, nextTick, reactive, ref } from 'vue'
 import DialogWrapper from '../../common/DialogWrapper.vue'
+import FluentSelect from '../../common/FluentSelect.vue'
+import FluentSwitch from '../../common/FluentSwitch.vue'
 import TextInput from '../../common/TextInput.vue'
 
 const model = defineModel<boolean>('value', {
@@ -151,6 +136,9 @@ const radiusKey = computed(() => {
 const sizeKey = computed(() => {
   return Object.keys(customTheme).filter((key) => key.startsWith('--size-'))
 })
+const openThemeGenerator = () => {
+  window.open('https://daisyui.com/theme-generator/', '_blank', 'noopener')
+}
 
 const depth = computed({
   get: () => customTheme['--depth'] === '1',

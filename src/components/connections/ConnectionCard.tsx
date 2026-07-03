@@ -194,28 +194,32 @@ export default defineComponent<{
         ),
         [CONNECTIONS_TABLE_ACCESSOR_KEY.Close]: () => {
           const closeButton = (
-            <button
-              class="btn btn-circle btn-xs"
-              onClick={(e) => {
+            <fluent-button
+              appearance="transparent"
+              size="small"
+              icon-only={true}
+              onClick={(e: MouseEvent) => {
                 e.stopPropagation()
                 disconnectByIdAPI(conn.id)
               }}
             >
               <XMarkIcon class="h-4 w-4" />
-            </button>
+            </fluent-button>
           )
 
           if (getConnectionSmartBlock(conn) === 'normal') {
             const degradeButton = (
-              <button
-                class="btn btn-circle btn-xs"
-                onClick={(e) => {
+              <fluent-button
+                appearance="transparent"
+                size="small"
+                icon-only={true}
+                onClick={(e: MouseEvent) => {
                   e.stopPropagation()
                   blockConnectionByIdAPI(conn.id)
                 }}
               >
                 <NoSymbolIcon class="h-4 w-4" />
-              </button>
+              </fluent-button>
             )
             return (
               <div class="flex gap-1">

@@ -8,11 +8,7 @@
         <div class="setting-item-label">
           {{ $t('autoSwitchTheme') }}
         </div>
-        <input
-          type="checkbox"
-          v-model="autoTheme"
-          class="toggle"
-        />
+        <FluentSwitch v-model="autoTheme" />
       </SettingItem>
       <SettingItem :setting-key="k.defaultTheme">
         <div class="setting-item-label">
@@ -23,12 +19,15 @@
             class="w-38!"
             v-model:value="defaultTheme"
           />
-          <button
-            class="btn btn-sm join-item"
+          <fluent-button
+            class="join-item"
+            appearance="outline"
+            size="small"
+            icon-only
             @click="customThemeModal = !customThemeModal"
           >
             <PlusIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
         </div>
         <CustomTheme v-model:value="customThemeModal" />
       </SettingItem>
@@ -46,39 +45,27 @@
         <div class="setting-item-label">
           {{ $t('fonts') }}
         </div>
-        <select
-          class="select select-sm w-48"
+        <FluentSelect
+          field-class="w-48"
           v-model="font"
-        >
-          <option
-            v-for="opt in fontOptions"
-            :key="opt"
-            :value="opt"
-          >
-            {{ opt }}
-          </option>
-        </select>
+          :options="fontOptions"
+        />
       </SettingItem>
       <SettingItem :setting-key="k.emoji">
         <div class="setting-item-label">Emoji</div>
-        <select
-          class="select select-sm w-48"
+        <FluentSelect
+          field-class="w-48"
           v-model="emoji"
-        >
-          <option
-            v-for="opt in Object.values(EMOJIS)"
-            :key="opt"
-            :value="opt"
-          >
-            {{ opt }}
-          </option>
-        </select>
+          :options="Object.values(EMOJIS)"
+        />
       </SettingItem>
     </div>
   </template>
 </template>
 
 <script setup lang="ts">
+import FluentSelect from '@/components/common/FluentSelect.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import SettingItem from '@/components/settings/SettingItem.vue'
 import { useIsSettingVisible } from '@/composables/settings'
 import { GENERAL_ITEM_KEYS } from '@/config/settingsItems'

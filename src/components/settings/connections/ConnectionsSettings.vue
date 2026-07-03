@@ -9,37 +9,21 @@
         <div class="setting-item-label">
           {{ $t('connectionStyle') }}
         </div>
-        <select
-          class="select select-sm min-w-24"
+        <FluentSelect
+          field-class="min-w-24"
           v-model="connectionDisplayStyle"
-        >
-          <option :value="CONNECTION_DISPLAY_STYLE.AUTO">
-            {{ $t('auto') }}
-          </option>
-          <option :value="CONNECTION_DISPLAY_STYLE.CARD">
-            {{ $t('card') }}
-          </option>
-          <option :value="CONNECTION_DISPLAY_STYLE.TABLE">
-            {{ $t('table') }}
-          </option>
-        </select>
+          :options="connectionStyleOptions"
+        />
       </SettingItem>
       <SettingItem :setting-key="k.proxyChainDirection">
         <div class="setting-item-label">
           {{ $t('proxyChainDirection') }}
         </div>
-        <select
-          class="select select-sm w-24"
+        <FluentSelect
+          field-class="w-24"
           v-model="proxyChainDirection"
-        >
-          <option
-            v-for="opt in Object.values(PROXY_CHAIN_DIRECTION)"
-            :key="opt"
-            :value="opt"
-          >
-            {{ $t(opt) }}
-          </option>
-        </select>
+          :options="proxyChainDirectionOptions"
+        />
       </SettingItem>
       <SettingItem
         :setting-key="k.tableWidthMode"
@@ -48,18 +32,11 @@
         <div class="setting-item-label">
           {{ $t('tableWidthMode') }}
         </div>
-        <select
-          class="select select-sm min-w-24"
+        <FluentSelect
+          field-class="min-w-24"
           v-model="tableWidthMode"
-        >
-          <option
-            v-for="opt in Object.values(TABLE_WIDTH_MODE)"
-            :key="opt"
-            :value="opt"
-          >
-            {{ $t(opt) }}
-          </option>
-        </select>
+          :options="tableWidthModeOptions"
+        />
       </SettingItem>
       <SettingItem
         :setting-key="k.tableSize"
@@ -68,18 +45,11 @@
         <div class="setting-item-label">
           {{ $t('tableSize') }}
         </div>
-        <select
-          class="select select-sm min-w-24"
+        <FluentSelect
+          field-class="min-w-24"
           v-model="tableSize"
-        >
-          <option
-            v-for="opt in Object.values(TABLE_SIZE)"
-            :key="opt"
-            :value="opt"
-          >
-            {{ $t(opt) }}
-          </option>
-        </select>
+          :options="tableSizeOptions"
+        />
       </SettingItem>
       <SourceIPLabels :setting-key="k.sourceIPLabels" />
     </div>
@@ -87,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import FluentSelect from '@/components/common/FluentSelect.vue'
 import SourceIPLabels from '@/components/settings/connections/SourceIPLabels.vue'
 import SettingItem from '@/components/settings/SettingItem.vue'
 import { useHasAnyVisibleSetting } from '@/composables/settings'
@@ -105,8 +76,26 @@ import {
   tableSize,
   tableWidthMode,
 } from '@/store/settings'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const k = CONNECTIONS_ITEM_KEYS
+const { t } = useI18n()
+
+const connectionStyleOptions = computed(() => [
+  { label: t('auto'), value: CONNECTION_DISPLAY_STYLE.AUTO },
+  { label: t('card'), value: CONNECTION_DISPLAY_STYLE.CARD },
+  { label: t('table'), value: CONNECTION_DISPLAY_STYLE.TABLE },
+])
+const proxyChainDirectionOptions = computed(() =>
+  Object.values(PROXY_CHAIN_DIRECTION).map((opt) => ({ label: t(opt), value: opt })),
+)
+const tableWidthModeOptions = computed(() =>
+  Object.values(TABLE_WIDTH_MODE).map((opt) => ({ label: t(opt), value: opt })),
+)
+const tableSizeOptions = computed(() =>
+  Object.values(TABLE_SIZE).map((opt) => ({ label: t(opt), value: opt })),
+)
 
 const hasVisibleItems = useHasAnyVisibleSetting(
   getItemKeysByCategory(SETTINGS_MENU_KEY.connections),

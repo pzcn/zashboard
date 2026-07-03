@@ -29,6 +29,9 @@ import { computed, defineComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CtrlsBar from '../common/CtrlsBar.vue'
 import DialogWrapper from '../common/DialogWrapper.vue'
+import FluentNumberInput from '../common/FluentNumberInput.vue'
+import FluentSelect from '../common/FluentSelect.vue'
+import FluentSwitch from '../common/FluentSwitch.vue'
 import TextInput from '../common/TextInput.vue'
 
 export default defineComponent({
@@ -62,6 +65,7 @@ export default defineComponent({
       }
       return [LOG_LEVEL.Debug, LOG_LEVEL.Info, LOG_LEVEL.Warning, LOG_LEVEL.Error, LOG_LEVEL.Silent]
     })
+    const logLevelOptions = computed(() => logLevels.value.map((level) => level))
 
     const logFilterOptions = computed(() => {
       const types: string[] = []
@@ -105,6 +109,17 @@ export default defineComponent({
         types: types.sort(),
       }
     })
+    const logTypeOptions = computed(() => [
+      { label: t('all'), value: '' },
+      ...logFilterOptions.value.levels.map((level) => ({
+        label: `${t('logLevel')}: ${level}`,
+        value: level,
+      })),
+      ...logFilterOptions.value.types.map((type) => ({
+        label: `${t('logType')}: ${type}`,
+        value: type,
+      })),
+    ])
 
     const downloadAllLogs = () => {
       const blob = new Blob(
@@ -134,20 +149,13 @@ export default defineComponent({
 
     return () => {
       const levelSelect = (
-        <select
-          class={['join-item select select-sm min-w-30']}
-          v-model={logLevel.value}
+        <FluentSelect
+          modelValue={logLevel.value}
+          onUpdate:modelValue={(value) => (logLevel.value = value as LOG_LEVEL)}
           onChange={initLogs}
-        >
-          {logLevels.value.map((opt) => (
-            <option
-              key={opt}
-              value={opt}
-            >
-              {opt}
-            </option>
-          ))}
-        </select>
+          fieldClass="join-item min-w-32"
+          options={logLevelOptions.value}
+        />
       )
       const searchInput = (
         <TextInput
@@ -163,45 +171,26 @@ export default defineComponent({
       )
 
       const logTypeSelect = (
-        <select
-          class={[
-            'join-item select select-sm',
-            isLargeCtrlsBar.value ? 'w-36' : 'w-24 max-w-40 flex-1',
-          ]}
-          v-model={logTypeFilter.value}
-        >
-          <option value="">{t('all')}</option>
-          <optgroup label={t('logLevel')}>
-            {logFilterOptions.value.levels.map((opt) => (
-              <option
-                key={opt}
-                value={opt}
-              >
-                {opt}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={t('logType')}>
-            {logFilterOptions.value.types.map((opt) => (
-              <option
-                key={opt}
-                value={opt}
-              >
-                {opt}
-              </option>
-            ))}
-          </optgroup>
-        </select>
+        <FluentSelect
+          modelValue={logTypeFilter.value}
+          onUpdate:modelValue={(value) => (logTypeFilter.value = value as string)}
+          fieldClass={['join-item', isLargeCtrlsBar.value ? 'w-36' : 'w-24 max-w-40 flex-1'].join(
+            ' ',
+          )}
+          options={logTypeOptions.value}
+        />
       )
 
       const settingsModal = (
         <>
-          <button
-            class={'btn btn-circle btn-sm'}
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
           <DialogWrapper
             v-model={settingsModel.value}
             title={t('logSettings')}
@@ -210,11 +199,10 @@ export default defineComponent({
               <div class="settings-grid">
                 <div class="setting-item">
                   <div class="setting-item-label">{t('logRetentionLimit')}</div>
-                  <input
-                    class="input input-sm w-20"
-                    type="number"
-                    max="9999"
-                    v-model={logRetentionLimit.value}
+                  <FluentNumberInput
+                    modelValue={logRetentionLimit.value}
+                    onUpdate:modelValue={(value) => (logRetentionLimit.value = value)}
+                    max={9999}
                   />
                 </div>
                 <div class="setting-item">
@@ -237,10 +225,9 @@ export default defineComponent({
                       <QuestionMarkCircleIcon class="h-4 w-4" />
                     </div>
                   </div>
-                  <input
-                    type="checkbox"
-                    class="toggle toggle-sm"
-                    v-model={logFilterEnabled.value}
+                  <FluentSwitch
+                    modelValue={logFilterEnabled.value}
+                    onUpdate:modelValue={(value) => (logFilterEnabled.value = value)}
                   />
                 </div>
               </div>
@@ -252,19 +239,23 @@ export default defineComponent({
       const buttons = (
         <div class="flex items-center gap-2">
           {settingsModal}
-          <button
-            class="btn btn-circle btn-sm"
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={downloadAllLogs}
           >
             <ArrowDownTrayIcon class="h-4 w-4" />
-          </button>
-          <button
-            class="btn btn-circle btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => {
               logFilterEnabled.value = !logFilterEnabled.value
               updateTip(logFilterEnabled.value ? t('showLog') : t('hideLog'))
             }}
-            onMouseenter={(e) =>
+            onMouseenter={(e: MouseEvent) =>
               showTip(e, logFilterEnabled.value ? t('showLog') : t('hideLog'), {
                 appendTo: 'parent',
               })
@@ -275,19 +266,23 @@ export default defineComponent({
             ) : (
               <LinkIcon class="h-4 w-4" />
             )}
-          </button>
-          <button
-            class="btn btn-circle btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => (isPaused.value = !isPaused.value)}
           >
             {isPaused.value ? <PlayIcon class="h-4 w-4" /> : <PauseIcon class="h-4 w-4" />}
-          </button>
-          <button
-            class="btn btn-circle btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => (logs.value = [])}
           >
             <XMarkIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
         </div>
       )
 

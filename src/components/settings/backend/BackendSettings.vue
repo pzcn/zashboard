@@ -50,15 +50,17 @@
         />
         <div class="grid grid-cols-1 gap-2 px-4 py-3 md:grid-cols-2">
           <template v-if="!isSingBoxCore || displayAllFeatures">
-            <button
+            <fluent-button
               v-if="!activeBackend?.disableUpgradeCore"
-              class="btn btn-neutral btn-sm"
+              appearance="primary"
+              size="small"
               @click="showUpgradeCoreModal = true"
             >
               {{ $t('upgradeCore') }}
-            </button>
-            <button
-              class="btn btn-sm"
+            </fluent-button>
+            <fluent-button
+              appearance="outline"
+              size="small"
               @click="handlerClickRestartCore"
             >
               <span
@@ -66,9 +68,10 @@
                 class="loading loading-spinner loading-md"
               ></span>
               {{ $t('restartCore') }}
-            </button>
-            <button
-              class="btn btn-sm"
+            </fluent-button>
+            <fluent-button
+              appearance="outline"
+              size="small"
               @click="handlerClickReloadConfigs"
             >
               <span
@@ -76,16 +79,18 @@
                 class="loading loading-spinner loading-md"
               ></span>
               {{ $t('reloadConfigs') }}
-            </button>
-            <button
+            </fluent-button>
+            <fluent-button
               v-if="!isSingBoxCore"
-              class="btn btn-sm"
+              appearance="outline"
+              size="small"
               @click="showUpdateConfigModal = true"
             >
               {{ $t('updateConfigs') }}
-            </button>
-            <button
-              class="btn btn-sm"
+            </fluent-button>
+            <fluent-button
+              appearance="outline"
+              size="small"
               @click="handlerClickUpdateGeo"
             >
               <span
@@ -93,27 +98,30 @@
                 class="loading loading-spinner loading-md"
               ></span>
               {{ $t('updateGeoDatabase') }}
-            </button>
+            </fluent-button>
           </template>
-          <button
-            class="btn btn-sm"
+          <fluent-button
+            appearance="outline"
+            size="small"
             @click="handleFlushDNSCache"
           >
             {{ $t('flushDNSCache') }}
-          </button>
-          <button
-            class="btn btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="outline"
+            size="small"
             @click="handleFlushFakeIP"
           >
             {{ $t('flushFakeIP') }}
-          </button>
-          <button
+          </fluent-button>
+          <fluent-button
             v-if="hasSmartGroup"
-            class="btn btn-sm"
+            appearance="outline"
+            size="small"
             @click="handleFlushSmartWeights"
           >
             {{ $t('flushSmartWeights') }}
-          </button>
+          </fluent-button>
         </div>
       </div>
 
@@ -158,9 +166,7 @@
           <div class="setting-item-label">
             {{ $t('tunMode') }}
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
+          <FluentSwitch
             v-model="configs.tun.enable"
             @change="hanlderTunModeChange"
           />
@@ -173,9 +179,7 @@
           <div class="setting-item-label">
             {{ $t('allowLan') }}
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
+          <FluentSwitch
             v-model="configs['allow-lan']"
             @change="handlerAllowLanChange"
           />
@@ -185,9 +189,7 @@
             <div class="setting-item-label">
               {{ $t('checkCoreUpgrade') }}
             </div>
-            <input
-              class="toggle"
-              type="checkbox"
+            <FluentSwitch
               v-model="checkUpgradeCore"
               @change="handlerCheckUpgradeCoreChange"
             />
@@ -199,11 +201,7 @@
             <div class="setting-item-label">
               {{ $t('autoUpgradeCore') }}
             </div>
-            <input
-              class="toggle"
-              type="checkbox"
-              v-model="autoUpgradeCore"
-            />
+            <FluentSwitch v-model="autoUpgradeCore" />
           </SettingItem>
         </template>
       </div>
@@ -223,6 +221,7 @@ import {
 } from '@/assembly/config'
 import { isCoreUpdateAvailable, isSingBoxCore, mihomo, restartCoreAPI } from '@/assembly/version'
 import BackendVersion from '@/components/common/BackendVersion.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import BackendPortsGrid from '@/components/settings/backend/BackendPortsGrid.vue'
 import BackendSwitch from '@/components/settings/backend/BackendSwitch.vue'
 import DnsQuery from '@/components/settings/backend/DnsQuery.vue'

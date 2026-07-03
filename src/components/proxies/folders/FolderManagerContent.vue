@@ -6,13 +6,15 @@
     >
       <FolderIcon class="h-4 w-4" />
       <h3 class="flex-1 text-sm font-medium">{{ $t('folder_manage') }}</h3>
-      <button
+      <fluent-button
         v-if="!isMiddleScreen"
-        class="btn btn-circle btn-ghost btn-xs"
+        appearance="transparent"
+        size="small"
+        icon-only
         @click="folderManagerOpen = false"
       >
         <XMarkIcon class="h-4 w-4" />
-      </button>
+      </fluent-button>
     </header>
 
     <template v-if="!editingId">
@@ -37,31 +39,38 @@
               <span class="text-base-content/60 shrink-0 text-xs tabular-nums">
                 {{ folderCount(f.id) }}
               </span>
-              <button
-                class="btn btn-circle btn-ghost btn-xs"
+              <fluent-button
+                appearance="transparent"
+                size="small"
+                icon-only
                 @click="onEdit(f.id)"
               >
                 <PencilSquareIcon class="h-3.5 w-3.5" />
-              </button>
+              </fluent-button>
             </div>
           </template>
         </Draggable>
       </div>
       <footer class="border-base-300/50 border-t p-2">
         <div class="flex gap-1.5">
-          <input
-            v-model="newName"
-            class="input input-sm input-bordered flex-1"
+          <fluent-text-input
+            appearance="outline"
+            control-size="small"
+            class="min-w-0 flex-1"
+            :value="newName"
             :placeholder="$t('folder_new_placeholder')"
+            @input="newName = textInputValue($event)"
             @keydown.enter="onCreate"
           />
-          <button
-            class="btn btn-sm btn-primary"
+          <fluent-button
+            appearance="primary"
+            size="small"
+            icon-only
             :disabled="!newName.trim()"
             @click="onCreate"
           >
             <PlusIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
         </div>
       </footer>
     </template>
@@ -99,6 +108,8 @@ import { displayFolderName } from './folderName'
 
 const editingId = ref<string | null>(null)
 const newName = ref('')
+const textInputValue = (event: Event): string =>
+  (event.currentTarget as HTMLElement & { value?: string }).value || ''
 
 const foldersSorted = computed(() => [...folders.value].sort((a, b) => a.order - b.order))
 

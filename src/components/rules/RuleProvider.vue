@@ -31,15 +31,16 @@
       <span class="text-base-content/50 text-xs">
         {{ $t('updated') }} {{ fromNow(ruleProvider.updatedAt) }}
       </span>
-      <button
+      <fluent-button
         v-if="ruleProvider.vehicleType !== 'Inline'"
-        :class="
-          twMerge('btn btn-circle btn-ghost btn-xs sm:ml-1.5', isUpdating ? 'animate-spin' : '')
-        "
+        appearance="transparent"
+        size="small"
+        icon-only
+        :class="['sm:ml-1.5', isUpdating ? 'animate-spin' : '']"
         @click="updateRuleProviderClickHandler"
       >
         <ArrowPathIcon class="h-3.5 w-3.5 opacity-60" />
-      </button>
+      </fluent-button>
     </div>
   </div>
 </template>
@@ -52,7 +53,6 @@ import { fromNow } from '@/helper/utils'
 import { fetchRules, rulesFilter } from '@/assembly/rules'
 import type { RuleProvider } from '@/types'
 import { ArrowPathIcon } from '@heroicons/vue/24/outline'
-import { twMerge } from 'tailwind-merge'
 import { ref } from 'vue'
 const isUpdating = ref(false)
 const props = defineProps<{

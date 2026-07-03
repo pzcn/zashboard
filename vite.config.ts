@@ -35,7 +35,13 @@ export default defineConfig({
   },
   base: './',
   plugins: [
-    vue(),
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag.startsWith('fluent-'),
+        },
+      },
+    }),
     vueJsx(),
     VitePWA({
       registerType: 'autoUpdate',

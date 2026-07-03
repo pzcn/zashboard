@@ -1,28 +1,35 @@
 <template>
-  <div :class="`group collapse ${showCollapse ? 'collapse-open' : 'collapse-close'}`">
-    <div
-      class="collapse-title cursor-pointer pr-4"
-      @click="showCollapse = !showCollapse"
-    >
-      <slot name="title" />
-      <slot
-        v-if="!showCollapse"
-        name="preview"
-      />
-    </div>
-    <div
-      class="collapse-content p-0"
-      @transitionend="handlerTransitionEnd"
+  <fluent-accordion
+    expand-mode="multi"
+    class="group z-collapse"
+    :class="showCollapse ? 'collapse-open' : 'collapse-close'"
+    @change="syncExpanded"
+  >
+    <fluent-accordion-item
+      ref="accordionItemRef"
+      block
+      marker-position="end"
+      :expanded="showCollapse"
     >
       <div
+        slot="heading"
+        class="z-collapse-heading"
+      >
+        <slot name="title" />
+        <slot
+          v-if="!showCollapse"
+          name="preview"
+        />
+      </div>
+      <div
         v-if="showContent"
-        class="max-h-108 overflow-y-auto p-4 pt-0"
+        class="z-collapse-content max-h-108 overflow-y-auto p-4 pt-0"
         :class="[PROXIES_PARENT_CLASS, !showCollapse && 'opacity-0']"
       >
         <slot name="content" />
       </div>
-    </div>
-  </div>
+    </fluent-accordion-item>
+  </fluent-accordion>
 </template>
 
 <script setup lang="ts">
@@ -46,17 +53,68 @@ const showCollapse = computed({
   },
 })
 
+const showContent = ref(showCollapse.value)
+const accordionItemRef = ref<(HTMLElement & { expanded: boolean }) | null>(null)
+
 watch(showCollapse, (value) => {
-  if (value) {
-    showContent.value = true
+  if (accordionItemRef.value && accordionItemRef.value.expanded !== value) {
+    accordionItemRef.value.expanded = value
   }
 })
 
-const showContent = ref(showCollapse.value)
+let contentTimer: number | undefined
+const syncExpanded = () => {
+  if (props.forceOpen) {
+    showCollapse.value = true
+    return
+  }
 
-const handlerTransitionEnd = () => {
+  showCollapse.value = Boolean(accordionItemRef.value?.expanded)
   if (!showCollapse.value) {
-    showContent.value = false
+    window.clearTimeout(contentTimer)
+    contentTimer = window.setTimeout(() => {
+      showContent.value = false
+    }, 180)
   }
 }
+
+watch(showCollapse, (value) => {
+  if (value) {
+    window.clearTimeout(contentTimer)
+    showContent.value = true
+  } else {
+    window.clearTimeout(contentTimer)
+    contentTimer = window.setTimeout(() => {
+      showContent.value = false
+    }, 180)
+  }
+})
 </script>
+
+<style scoped>
+.z-collapse {
+  display: block;
+  border-radius: var(--borderRadiusLarge);
+  background: var(--colorNeutralBackground1);
+  box-shadow: var(--shadow2);
+  overflow: hidden;
+}
+
+.z-collapse :deep(fluent-accordion-item::part(heading)) {
+  background: var(--colorNeutralBackground1);
+}
+
+.z-collapse :deep(fluent-accordion-item::part(button)) {
+  min-height: 48px;
+}
+
+.z-collapse-heading {
+  width: 100%;
+  cursor: pointer;
+  padding-right: var(--spacingHorizontalM);
+}
+
+.z-collapse-content {
+  color: var(--colorNeutralForeground1);
+}
+</style>

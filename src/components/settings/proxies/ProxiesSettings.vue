@@ -13,17 +13,11 @@
               @mouseenter="speedtestModeTip"
             />
           </div>
-          <select
-            class="select select-sm min-w-24"
+          <FluentSelect
+            field-class="min-w-24"
             v-model="speedtestMode"
-          >
-            <option :value="SPEEDTEST_MODE.DASHBOARD">
-              {{ $t('speedtestModeDashboard') }}
-            </option>
-            <option :value="SPEEDTEST_MODE.CORE">
-              {{ $t('speedtestModeCore') }}
-            </option>
-          </select>
+            :options="speedtestModeOptions"
+          />
         </SettingItem>
         <SettingItem :setting-key="k.speedtestUrl">
           <div class="setting-item-label">
@@ -39,9 +33,8 @@
           <div class="setting-item-label">
             {{ $t('speedtestTimeout') }}
           </div>
-          <input
-            type="number"
-            class="input input-sm w-20"
+          <FluentNumberInput
+            class="w-20"
             v-model="speedtestTimeout"
           />
           ms
@@ -50,9 +43,8 @@
           <div class="setting-item-label">
             {{ $t('lowLatencyDesc') }}
           </div>
-          <input
-            type="number"
-            class="input input-sm w-20"
+          <FluentNumberInput
+            class="w-20"
             v-model="lowLatency"
           />
           ms
@@ -61,9 +53,8 @@
           <div class="setting-item-label">
             {{ $t('mediumLatencyDesc') }}
           </div>
-          <input
-            type="number"
-            class="input input-sm w-20"
+          <FluentNumberInput
+            class="w-20"
             v-model="mediumLatency"
           />
           ms
@@ -72,11 +63,7 @@
           <div class="setting-item-label">
             {{ $t('ipv6Test') }}
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
-            v-model="IPv6test"
-          />
+          <FluentSwitch v-model="IPv6test" />
         </SettingItem>
         <SettingItem :setting-key="k.independentLatencyTest">
           <div class="setting-item-label">
@@ -86,11 +73,7 @@
               @mouseenter="independentLatencyTestTip"
             />
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
-            v-model="independentLatencyTest"
-          />
+          <FluentSwitch v-model="independentLatencyTest" />
         </SettingItem>
         <GroupTestUrlsSettings />
       </div>
@@ -104,50 +87,29 @@
           <div class="setting-item-label">
             {{ $t('proxyFolderMode') }}
           </div>
-          <select
-            class="select select-sm min-w-24"
+          <FluentSelect
+            field-class="min-w-24"
             v-model="proxyFolderMode"
-          >
-            <option :value="FOLDER_MODE.AUTO">
-              {{ $t('folderModeAuto') }}
-            </option>
-            <option :value="FOLDER_MODE.ON">
-              {{ $t('folderModeOn') }}
-            </option>
-            <option :value="FOLDER_MODE.OFF">
-              {{ $t('folderModeOff') }}
-            </option>
-          </select>
+            :options="folderModeOptions"
+          />
         </SettingItem>
         <SettingItem :setting-key="k.twoColumnProxyGroup">
           <div class="setting-item-label">
             {{ $t('twoColumnProxyGroup') }}
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
-            v-model="twoColumnProxyGroup"
-          />
+          <FluentSwitch v-model="twoColumnProxyGroup" />
         </SettingItem>
         <SettingItem :setting-key="k.truncateProxyName">
           <div class="setting-item-label">
             {{ $t('truncateProxyName') }}
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
-            v-model="truncateProxyName"
-          />
+          <FluentSwitch v-model="truncateProxyName" />
         </SettingItem>
         <SettingItem :setting-key="k.displayGlobalByMode">
           <div class="setting-item-label">
             {{ $t('displayGlobalByMode') }}
           </div>
-          <input
-            class="toggle"
-            type="checkbox"
-            v-model="displayGlobalByMode"
-          />
+          <FluentSwitch v-model="displayGlobalByMode" />
         </SettingItem>
         <SettingItem
           :setting-key="k.customGlobalNode"
@@ -156,61 +118,39 @@
           <div class="setting-item-label">
             {{ $t('customGlobalNode') }}
           </div>
-          <select
-            class="select select-sm w-32"
+          <FluentSelect
+            field-class="w-32"
             v-model="customGlobalNode"
-          >
-            <option
-              v-for="opt in Object.keys(proxyMap)"
-              :key="opt"
-              :value="opt"
-            >
-              {{ opt }}
-            </option>
-          </select>
+            :options="customGlobalNodeOptions"
+          />
         </SettingItem>
         <SettingItem :setting-key="k.proxyPreviewType">
           <div class="setting-item-label">
             {{ $t('proxyPreviewType') }}
           </div>
-          <select
-            class="select select-sm min-w-24"
+          <FluentSelect
+            field-class="min-w-24"
             v-model="proxyPreviewType"
-          >
-            <option
-              v-for="opt in Object.values(PROXY_PREVIEW_TYPE)"
-              :key="opt"
-              :value="opt"
-            >
-              {{ $t(opt) }}
-            </option>
-          </select>
+            :options="proxyPreviewTypeOptions"
+          />
         </SettingItem>
         <SettingItem :setting-key="k.proxyCardSize">
           <div class="setting-item-label">
             {{ $t('proxyCardSize') }}
           </div>
-          <select
-            class="select select-sm min-w-24"
+          <FluentSelect
+            field-class="min-w-24"
             v-model="proxyCardSize"
             @change="handlerProxyCardSizeChange"
-          >
-            <option
-              v-for="opt in Object.values(PROXY_CARD_SIZE)"
-              :key="opt"
-              :value="opt"
-            >
-              {{ $t(opt) }}
-            </option>
-          </select>
+            :options="proxyCardSizeOptions"
+          />
         </SettingItem>
         <SettingItem :setting-key="k.proxyGroupIconSize">
           <div class="setting-item-label">
             {{ $t('proxyGroupIconSize') }}
           </div>
-          <input
-            type="number"
-            class="input input-sm w-24"
+          <FluentNumberInput
+            class="w-24"
             v-model="proxyGroupIconSize"
           />
         </SettingItem>
@@ -218,9 +158,8 @@
           <div class="setting-item-label">
             {{ $t('proxyGroupIconMargin') }}
           </div>
-          <input
-            type="number"
-            class="input input-sm w-24"
+          <FluentNumberInput
+            class="w-24"
             v-model="proxyGroupIconMargin"
           />
         </SettingItem>
@@ -232,6 +171,9 @@
 
 <script setup lang="ts">
 import { isSingBoxCore } from '@/assembly/version'
+import FluentNumberInput from '@/components/common/FluentNumberInput.vue'
+import FluentSelect from '@/components/common/FluentSelect.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import SettingItem from '@/components/settings/SettingItem.vue'
 import { useIsSettingVisible } from '@/composables/settings'
 import { PROXIES_ITEM_KEYS } from '@/config/settingsItems'
@@ -287,6 +229,22 @@ const isVisibleIconSettings = useIsSettingVisible(k.icon)
 
 const { showTip } = useTooltip()
 const { t } = useI18n()
+const speedtestModeOptions = computed(() => [
+  { label: t('speedtestModeDashboard'), value: SPEEDTEST_MODE.DASHBOARD },
+  { label: t('speedtestModeCore'), value: SPEEDTEST_MODE.CORE },
+])
+const folderModeOptions = computed(() => [
+  { label: t('folderModeAuto'), value: FOLDER_MODE.AUTO },
+  { label: t('folderModeOn'), value: FOLDER_MODE.ON },
+  { label: t('folderModeOff'), value: FOLDER_MODE.OFF },
+])
+const customGlobalNodeOptions = computed(() => Object.keys(proxyMap.value))
+const proxyPreviewTypeOptions = computed(() =>
+  Object.values(PROXY_PREVIEW_TYPE).map((opt) => ({ label: t(opt), value: opt })),
+)
+const proxyCardSizeOptions = computed(() =>
+  Object.values(PROXY_CARD_SIZE).map((opt) => ({ label: t(opt), value: opt })),
+)
 const speedtestModeTip = (e: Event) => {
   return showTip(e, t('speedtestModeTip'))
 }

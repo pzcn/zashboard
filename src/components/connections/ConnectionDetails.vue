@@ -6,16 +6,17 @@
     box-class="max-w-160"
   >
     <template #title-right>
-      <button
+      <fluent-button
         v-if="sourceIP"
-        type="button"
-        class="btn btn-ghost btn-xs absolute top-2 right-10"
+        appearance="transparent"
+        size="small"
+        class="absolute top-2 right-10"
         :title="$t('sourceIPLabels')"
         @click="sourceIPDialogVisible = true"
       >
         <PencilSquareIcon class="h-4 w-4" />
         <span>{{ $t('sourceIPLabels') }}</span>
-      </button>
+      </fluent-button>
     </template>
 
     <div class="flex h-[70dvh] max-h-[70dvh] flex-col overflow-hidden">

@@ -6,7 +6,7 @@
       </div>
     </div>
     <div
-      :class="twMerge('bg-base-200/30 relative mt-4 h-96 w-full overflow-hidden rounded-xl')"
+      class="bg-base-200/30 relative mt-4 h-96 w-full overflow-hidden rounded-xl"
       @mousemove.stop
       @touchmove.stop
     >
@@ -30,24 +30,28 @@
         class="absolute right-1 bottom-1 flex flex-col gap-1"
         :class="isFullScreen ? 'fixed right-4 bottom-4 mb-[env(safe-area-inset-bottom)]' : ''"
       >
-        <button
-          class="btn btn-ghost btn-circle btn-sm"
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          icon-only
           @click="isPaused = !isPaused"
         >
           <component
             :is="!isPaused ? PauseCircleIcon : PlayCircleIcon"
             class="h-4 w-4"
           />
-        </button>
-        <button
-          class="btn btn-ghost btn-circle btn-sm"
+        </fluent-button>
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          icon-only
           @click="isFullScreen = !isFullScreen"
         >
           <component
             :is="isFullScreen ? ArrowsPointingInIcon : ArrowsPointingOutIcon"
             class="h-4 w-4"
           />
-        </button>
+        </fluent-button>
       </div>
     </div>
   </div>
@@ -64,21 +68,25 @@
         :style="fullChartStyle"
       />
       <div class="fixed right-4 bottom-4 mb-[env(safe-area-inset-bottom)] flex flex-col gap-1">
-        <button
-          class="btn btn-ghost btn-circle btn-sm"
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          icon-only
           @click="isPaused = !isPaused"
         >
           <component
             :is="!isPaused ? PauseCircleIcon : PlayCircleIcon"
             class="h-4 w-4"
           />
-        </button>
-        <button
-          class="btn btn-ghost btn-circle btn-sm"
+        </fluent-button>
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          icon-only
           @click="isFullScreen = false"
         >
           <ArrowsPointingInIcon class="h-4 w-4" />
-        </button>
+        </fluent-button>
       </div>
     </div>
   </Teleport>
@@ -103,7 +111,6 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { debounce } from 'lodash'
-import { twMerge } from 'tailwind-merge'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 

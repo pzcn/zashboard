@@ -1,64 +1,61 @@
 <template>
   <Teleport to="#app-content">
-    <Transition name="modal">
-      <div
-        v-show="isOpen"
-        ref="backdropRef"
-        class="modal modal-open"
-        role="dialog"
-        aria-modal="true"
-        :aria-labelledby="title ? 'dialog-title' : undefined"
-        @keydown.escape="close"
+    <fluent-dialog
+      ref="dialogRef"
+      type="modal"
+      class="z-dialog"
+      :aria-labelledby="title ? 'dialog-title' : undefined"
+      @toggle="handleToggle"
+    >
+      <fluent-dialog-body
+        v-if="isOpen"
+        ref="dialogBodyRef"
+        class="z-dialog-body"
+        :class="[
+          noPadding && 'z-dialog-body-no-padding',
+          blurIntensity < 5 && 'z-dialog-blur',
+          boxClass,
+        ]"
+        tabindex="-1"
+        @keydown.enter.self="enter"
       >
-        <!-- 遮罩层，点击关闭 -->
-        <div
-          class="modal-backdrop w-screen"
-          aria-hidden="true"
-          @click="close"
-        />
-
-        <!-- 弹层内容，阻止点击穿透 -->
-        <div
-          ref="modalBoxRef"
-          class="modal-box bg-base-100 relative overflow-hidden p-0 outline-none"
-          :class="[blurIntensity < 5 && 'backdrop-blur-sm!', boxClass]"
-          tabindex="-1"
-          @click.stop
-          @keydown.enter.self="enter"
+        <h2
+          v-if="title"
+          id="dialog-title"
+          slot="title"
+          class="z-dialog-title"
         >
-          <div
-            v-if="title && isOpen"
-            id="dialog-title"
-            class="border-base-content/10 relative border-b px-4 py-2 text-base font-bold"
-          >
-            {{ title }}
-            <slot name="title-right" />
-            <button
-              type="button"
-              class="btn btn-circle btn-ghost btn-xs absolute top-2 right-2"
-              aria-label="close"
-              @click="close"
-            >
-              <XMarkIcon class="h-4 w-4" />
-            </button>
-          </div>
-          <div
-            v-if="isOpen"
-            class="max-h-[90dvh] overflow-y-auto max-md:max-h-[70dvh]"
-            :class="noPadding ? 'p-0' : 'p-4'"
-          >
-            <slot />
-          </div>
+          {{ title }}
+        </h2>
+        <div
+          v-if="title"
+          slot="title-action"
+        >
+          <slot name="title-right" />
         </div>
-      </div>
-    </Transition>
+        <fluent-button
+          v-if="title"
+          slot="close"
+          type="button"
+          appearance="transparent"
+          shape="circular"
+          size="small"
+          icon-only
+          aria-label="close"
+          @click="close"
+        >
+          <XMarkIcon class="h-4 w-4" />
+        </fluent-button>
+        <slot />
+      </fluent-dialog-body>
+    </fluent-dialog>
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import { blurIntensity } from '@/store/settings'
 import { XMarkIcon } from '@heroicons/vue/24/outline'
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 const isOpen = defineModel<boolean>()
 defineProps<{ noPadding?: boolean; boxClass?: string; title?: string }>()
@@ -66,13 +63,24 @@ const emits = defineEmits<{
   (e: 'enter'): void
 }>()
 
-const modalBoxRef = ref<HTMLDivElement | undefined>(undefined)
+type FluentDialogElement = HTMLElement & {
+  dialog?: HTMLDialogElement
+  show: () => void
+  hide: () => void
+}
 
-watch(isOpen, (val) => {
+const dialogRef = ref<FluentDialogElement>()
+const dialogBodyRef = ref<HTMLElement>()
+
+watch(isOpen, async (val) => {
   if (val) {
+    await nextTick()
     requestAnimationFrame(() => {
-      modalBoxRef.value?.focus()
+      dialogRef.value?.show()
+      dialogBodyRef.value?.focus()
     })
+  } else if (dialogRef.value?.dialog?.open) {
+    dialogRef.value.hide()
   }
 })
 function close() {
@@ -81,32 +89,51 @@ function close() {
 function enter() {
   emits('enter')
 }
+function handleToggle(e: Event) {
+  const detail = (e as CustomEvent<{ newState?: string }>).detail
+  if (detail?.newState === 'closed') {
+    isOpen.value = false
+  }
+}
 </script>
 
 <style scoped>
-/* 进入/离开过渡 */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
+.z-dialog {
+  z-index: 1000;
 }
-.modal-enter-active .modal-backdrop,
-.modal-leave-active .modal-backdrop {
-  transition: opacity 0.2s ease;
+
+.z-dialog::part(dialog) {
+  max-height: min(90dvh, 760px);
+  max-width: min(92vw, 720px);
+  min-width: min(92vw, 28rem);
+  border-radius: var(--borderRadiusLarge);
+  box-shadow: var(--shadow64);
 }
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
+
+.z-dialog-body {
+  max-height: min(90dvh, 760px);
+  overflow: hidden;
 }
-.modal-enter-from .modal-backdrop,
-.modal-leave-to .modal-backdrop {
-  opacity: 0;
+
+.z-dialog-body::part(content) {
+  max-height: min(72dvh, 600px);
+  overflow-y: auto;
 }
-.modal-enter-active .modal-box,
-.modal-leave-active .modal-box {
-  transition: transform 0.2s ease;
+
+.z-dialog-body-no-padding {
+  padding: 0;
 }
-.modal-enter-from .modal-box,
-.modal-leave-to .modal-box {
-  transform: scale(0.95);
+
+.z-dialog-body-no-padding::part(content) {
+  padding: 0;
+}
+
+.z-dialog-title {
+  margin: 0;
+  font: inherit;
+}
+
+.z-dialog-blur {
+  backdrop-filter: blur(8px);
 }
 </style>

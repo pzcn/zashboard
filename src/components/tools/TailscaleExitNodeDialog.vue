@@ -4,11 +4,14 @@
     :title="$t('exitNode')"
   >
     <div class="flex flex-col gap-3">
-      <input
+      <fluent-text-input
         ref="searchEl"
-        class="input input-sm w-full rounded-lg"
+        appearance="outline"
+        control-size="small"
+        class="w-full"
         :placeholder="$t('search')"
-        v-model="search"
+        :value="search"
+        @input="search = textInputValue($event)"
       />
       <div class="divide-base-content/8 bg-base-200/40 divide-y overflow-hidden rounded-xl">
         <button
@@ -56,8 +59,10 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 const props = defineProps<{ endpoint: TailscaleEndpointStatus; candidates: TailscalePeer[] }>()
 const isOpen = defineModel<boolean>()
 
-const searchEl = useTemplateRef<HTMLInputElement>('searchEl')
+const searchEl = useTemplateRef<HTMLElement & { focus: () => void }>('searchEl')
 const search = ref('')
+const textInputValue = (event: Event): string =>
+  (event.currentTarget as HTMLElement & { value?: string }).value || ''
 
 const current = computed(() => props.endpoint.exitNode?.stableID ?? '')
 

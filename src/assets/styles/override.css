@@ -1,11 +1,36 @@
 :root,
 [data-theme] {
-  --color-base-150: color-mix(in oklch, var(--color-base-100) 50%, var(--color-base-200));
-  --color-base-border: color-mix(in srgb, var(--color-base-content) 8%, transparent);
-
-  /* 统一各主题的圆角令牌，让所有输入控件风格更现代 */
-  --radius-field: 0.625rem;
-  --radius-selector: 0.5rem;
+  --color-base-100: var(--colorNeutralBackground1);
+  --color-base-150: var(--colorNeutralBackground2);
+  --color-base-200: var(--colorNeutralBackground2);
+  --color-base-300: var(--colorNeutralBackground3);
+  --color-base-content: var(--colorNeutralForeground1);
+  --color-base-border: var(--colorNeutralStroke2);
+  --color-primary: var(--colorBrandBackground);
+  --color-primary-content: var(--colorNeutralForegroundOnBrand);
+  --color-secondary: var(--colorBrandForeground2);
+  --color-secondary-content: var(--colorNeutralForegroundInverted);
+  --color-accent: var(--colorPaletteTealForeground2);
+  --color-accent-content: var(--colorNeutralForegroundInverted);
+  --color-neutral: var(--colorNeutralBackgroundInverted);
+  --color-neutral-content: var(--colorNeutralForegroundInverted);
+  --color-info: var(--colorPaletteBlueForeground2);
+  --color-info-content: var(--colorNeutralForegroundInverted);
+  --color-success: var(--colorPaletteGreenForeground1);
+  --color-success-content: var(--colorNeutralForegroundInverted);
+  --color-warning: var(--colorPaletteMarigoldForeground2);
+  --color-warning-content: var(--colorNeutralForeground1);
+  --color-error: var(--colorStatusDangerForeground1);
+  --color-error-content: var(--colorNeutralForegroundInverted);
+  --color-low-latency: var(--colorPaletteGreenForeground1);
+  --color-medium-latency: var(--colorPaletteMarigoldForeground2);
+  --color-high-latency: var(--colorStatusDangerForeground1);
+  --radius-box: var(--borderRadiusLarge);
+  --radius-field: var(--borderRadiusMedium);
+  --radius-selector: var(--borderRadiusMedium);
+  --border: var(--strokeWidthThin);
+  --depth: 0;
+  --noise: 0;
 }
 
 @theme inline {
@@ -13,19 +38,37 @@
   --color-base-border: var(--color-base-border);
 }
 
+html[data-fluent-theme='dark'] {
+  color-scheme: dark;
+}
+
+html[data-fluent-theme='light'] {
+  color-scheme: light;
+}
+
 @utility base-container {
-  @apply bg-base-100 overflow-hidden rounded-xl shadow-xs;
+  @apply overflow-hidden;
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge);
+  box-shadow: var(--shadow2);
 }
 
 @utility card {
-  @apply bg-base-100 rounded-xl shadow-xs;
+  background: var(--colorNeutralCardBackground);
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge);
+  box-shadow: var(--shadow2);
   .card-body {
     @apply p-4;
   }
 }
 
 @utility collapse {
-  @apply bg-base-100 rounded-xl shadow-xs;
+  background: var(--colorNeutralBackground1);
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge);
+  box-shadow: var(--shadow2);
 }
 
 .collapse.transparent-collapse {
@@ -44,14 +87,20 @@
 .input,
 .select,
 .textarea {
-  @apply border-base-border transition-[color,background-color,border-color,box-shadow] duration-200 ease-out;
+  @apply transition-[color,background-color,border-color,box-shadow] duration-200 ease-out;
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  border-color: var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium);
   border-width: var(--border, 1px);
+  box-shadow: none;
 }
 
 .input:hover:not(:focus, :focus-within, :disabled, [disabled]),
 .select:hover:not(:focus, :focus-within, :disabled, [disabled]),
 .textarea:hover:not(:focus, :focus-within, :disabled, [disabled]) {
-  border-color: color-mix(in srgb, var(--color-base-content) 18%, transparent);
+  background: var(--colorNeutralBackground1Hover);
+  border-color: var(--colorNeutralStroke1Hover);
 }
 
 .input:focus,
@@ -60,34 +109,40 @@
 .select:focus-within,
 .textarea:focus,
 .textarea:focus-within {
-  @apply border-primary;
+  border-color: var(--colorBrandStroke1);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  box-shadow:
+    0 0 0 1px var(--colorStrokeFocus1),
+    0 0 0 3px var(--colorStrokeFocus2);
 }
 
 .input.input-error,
 .select.select-error,
 .textarea.textarea-error {
-  @apply border-error;
+  border-color: var(--colorStatusDangerBorder1);
 }
 .input.input-error:focus,
 .input.input-error:focus-within,
 .select.select-error:focus,
 .textarea.textarea-error:focus,
 .textarea.textarea-error:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--colorStatusDangerForeground1) 18%, transparent);
 }
 
 .checkbox,
 .radio,
 .toggle {
-  @apply border-base-border transition-all duration-200 ease-out;
+  @apply transition-all duration-200 ease-out;
+  color: var(--colorBrandBackground);
+  border-color: var(--colorNeutralStrokeAccessible);
 }
 .checkbox:focus-visible,
 .radio:focus-visible,
 .toggle:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  box-shadow:
+    0 0 0 1px var(--colorStrokeFocus1),
+    0 0 0 3px var(--colorStrokeFocus2);
 }
 
 .toggle {
@@ -108,15 +163,101 @@
 }
 
 @utility btn {
-  @apply border-none;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  box-shadow: none;
+  transition:
+    color var(--durationFaster) var(--curveEasyEase),
+    background-color var(--durationFaster) var(--curveEasyEase),
+    border-color var(--durationFaster) var(--curveEasyEase),
+    box-shadow var(--durationFaster) var(--curveEasyEase);
+
+  &:hover {
+    background: var(--colorNeutralBackground1Hover);
+    border-color: var(--colorNeutralStroke1Hover);
+  }
+
+  &:active {
+    background: var(--colorNeutralBackground1Pressed);
+    border-color: var(--colorNeutralStroke1Pressed);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--colorStrokeFocus1),
+      0 0 0 3px var(--colorStrokeFocus2);
+  }
+
+  &.btn-primary {
+    background: var(--colorBrandBackground);
+    border-color: var(--colorBrandBackground);
+    color: var(--colorNeutralForegroundOnBrand);
+  }
+
+  &.btn-primary:hover {
+    background: var(--colorBrandBackgroundHover);
+    border-color: var(--colorBrandBackgroundHover);
+  }
+
+  &.btn-primary:active {
+    background: var(--colorBrandBackgroundPressed);
+    border-color: var(--colorBrandBackgroundPressed);
+  }
+
+  &.btn-neutral {
+    background: var(--colorNeutralBackgroundInverted);
+    border-color: var(--colorNeutralBackgroundInverted);
+    color: var(--colorNeutralForegroundInverted);
+  }
+
+  &.btn-ghost {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  &.btn-ghost:hover {
+    background: var(--colorSubtleBackgroundHover);
+  }
+
+  &.btn-error {
+    background: var(--colorStatusDangerBackground3);
+    border-color: var(--colorStatusDangerBackground3);
+    color: var(--colorStatusDangerForegroundInverted);
+  }
+
+  &.btn-soft {
+    background: var(--colorSubtleBackgroundHover);
+    color: var(--colorNeutralForeground1);
+  }
+
+  &.btn-circle {
+    border-radius: var(--borderRadiusCircular);
+  }
+
+  &.btn-disabled,
+  &:disabled,
+  &[disabled] {
+    background: var(--colorNeutralBackgroundDisabled);
+    border-color: var(--colorNeutralStrokeDisabled);
+    color: var(--colorNeutralForegroundDisabled);
+  }
 }
 
 @utility tabs {
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorSubtleBackgroundHover);
+  border: 1px solid var(--colorNeutralStroke2);
   .tab {
     @apply px-2;
+    border-radius: calc(var(--borderRadiusMedium) - 2px);
+    color: var(--colorNeutralForeground2);
   }
   .tab.tab-active {
-    @apply bg-primary text-primary-content;
+    background: var(--colorBrandBackground);
+    color: var(--colorNeutralForegroundOnBrand);
   }
 }
 
@@ -135,6 +276,147 @@
 
 @utility modal {
   @apply max-md:bg-transparent! max-md:backdrop-blur-sm max-md:transition-[backdrop-filter];
+}
+
+.badge {
+  border-color: var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusCircular);
+  background: var(--colorNeutralBackground3);
+  color: var(--colorNeutralForeground2);
+}
+
+.badge-success {
+  background: var(--colorPaletteGreenBackground2);
+  color: var(--colorPaletteGreenForeground1);
+}
+
+.badge-warning {
+  background: var(--colorPaletteMarigoldBackground2);
+  color: var(--colorPaletteMarigoldForeground2);
+}
+
+.badge-error {
+  background: var(--colorStatusDangerBackground2);
+  color: var(--colorStatusDangerForeground1);
+}
+
+.alert {
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusLarge);
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  box-shadow: var(--shadow4);
+}
+
+.alert-success {
+  border-color: var(--colorPaletteGreenBorder1);
+  background: var(--colorPaletteGreenBackground1);
+  color: var(--colorPaletteGreenForeground1);
+}
+
+.alert-warning {
+  border-color: var(--colorPaletteMarigoldBorder1);
+  background: var(--colorPaletteMarigoldBackground1);
+  color: var(--colorPaletteMarigoldForeground1);
+}
+
+.alert-error {
+  border-color: var(--colorStatusDangerBorder1);
+  background: var(--colorStatusDangerBackground1);
+  color: var(--colorStatusDangerForeground1);
+}
+
+fluent-button,
+fluent-dropdown,
+fluent-text-input,
+fluent-text-area,
+fluent-checkbox,
+fluent-slider,
+fluent-switch {
+  font-family: inherit;
+}
+
+fluent-button svg {
+  pointer-events: none;
+}
+
+fluent-dropdown[data-label] {
+  position: relative;
+}
+
+fluent-dropdown[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 50%;
+  left: var(--spacingHorizontalSNudge);
+  max-width: calc(100% - 2rem);
+  overflow: hidden;
+  color: var(--colorNeutralForeground1);
+  font-size: var(--fontSizeBase200);
+  line-height: var(--lineHeightBase200);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.z-fluent-dropdown-field {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.z-fluent-dropdown-field-label {
+  position: absolute;
+  top: 50%;
+  left: var(--spacingHorizontalSNudge);
+  z-index: 1;
+  max-width: calc(100% - 2rem);
+  overflow: hidden;
+  color: var(--colorNeutralForeground1);
+  font-size: var(--fontSizeBase200);
+  line-height: var(--lineHeightBase200);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.fluent-input {
+  min-width: 0;
+}
+
+.fluent-input::part(root),
+.z-fluent-number-input::part(root),
+.z-fluent-textarea::part(root) {
+  width: 100%;
+  border-radius: var(--borderRadiusMedium);
+}
+
+.z-fluent-number-input {
+  min-width: 0;
+}
+
+.z-fluent-slider {
+  width: min(16rem, 100%);
+}
+
+.z-fluent-switch {
+  flex: 0 0 auto;
+}
+
+.z-fluent-token {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: var(--spacingHorizontalXS);
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: var(--borderRadiusMedium);
+  background: var(--colorNeutralBackground1);
+  color: var(--colorNeutralForeground1);
+  padding: 0 var(--spacingHorizontalS);
+  font-size: var(--fontSizeBase200);
+  line-height: var(--lineHeightBase200);
 }
 
 .select.select-sm,

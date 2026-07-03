@@ -1,9 +1,11 @@
 <template>
-  <button
+  <fluent-button
+    :appearance="isActive ? 'primary' : 'transparent'"
+    size="small"
     class="group flex items-center gap-2 rounded-lg p-2 py-1 text-sm transition-colors"
     :class="[
       orientation === 'horizontal' ? 'shrink-0' : 'w-full text-left',
-      isActive ? 'bg-primary/15 text-primary' : 'hover:bg-base-200',
+      isActive ? 'text-primary-content' : 'hover:bg-base-200',
     ]"
     @click="$emit('activate')"
   >
@@ -20,7 +22,7 @@
     >
       {{ count }}
     </span>
-  </button>
+  </fluent-button>
 </template>
 
 <script setup lang="ts">

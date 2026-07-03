@@ -8,43 +8,47 @@
       <div class="divide-base-content/8 bg-base-200/40 divide-y overflow-hidden rounded-xl">
         <div class="setting-item">
           <span class="setting-item-label">{{ $t('username') }}</span>
-          <input
+          <fluent-text-input
             ref="usernameEl"
-            class="input input-ghost input-sm w-40 text-right"
-            v-model="username"
+            appearance="outline"
+            control-size="small"
+            class="w-40 text-right"
+            :value="username"
+            @input="username = textInputValue($event)"
             @keydown.enter="connect"
           />
         </div>
         <div class="setting-item">
           <span class="setting-item-label">{{ $t('terminalType') }}</span>
-          <input
-            class="input input-ghost input-sm w-40 text-right"
-            v-model="terminalType"
+          <fluent-text-input
+            appearance="outline"
+            control-size="small"
+            class="w-40 text-right"
+            :value="terminalType"
+            @input="terminalType = textInputValue($event)"
           />
         </div>
         <label class="setting-item cursor-pointer">
           <span class="setting-item-label">{{ $t('rememberSSHOptions') }}</span>
-          <input
-            type="checkbox"
-            class="toggle toggle-sm"
-            v-model="remember"
-          />
+          <FluentSwitch v-model="remember" />
         </label>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button
-          class="btn btn-sm rounded-lg"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="isOpen = false"
         >
           {{ $t('cancel') }}
-        </button>
-        <button
-          class="btn btn-primary btn-sm rounded-lg"
+        </fluent-button>
+        <fluent-button
+          appearance="primary"
+          size="small"
           :disabled="username.trim() === ''"
           @click="connect"
         >
           {{ $t('connect') }}
-        </button>
+        </fluent-button>
       </div>
     </div>
   </DialogWrapper>
@@ -52,6 +56,7 @@
 
 <script setup lang="ts">
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import {
   peerDisplayName,
   SSH_DEFAULT_TERMINAL_TYPE,
@@ -67,10 +72,12 @@ const emit = defineEmits<{
   connect: [username: string, terminalType: string, remember: boolean]
 }>()
 
-const usernameEl = useTemplateRef<HTMLInputElement>('usernameEl')
+const usernameEl = useTemplateRef<HTMLElement & { focus: () => void }>('usernameEl')
 const username = ref(SSH_DEFAULT_USERNAME)
 const terminalType = ref(SSH_DEFAULT_TERMINAL_TYPE)
 const remember = ref(false)
+const textInputValue = (event: Event): string =>
+  (event.currentTarget as HTMLElement & { value?: string }).value || ''
 
 watch(isOpen, async (open) => {
   if (!open) return

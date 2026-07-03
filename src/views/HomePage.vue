@@ -82,18 +82,20 @@
         {{ $t('currentBackendUnavailable') }}
       </div>
       <div class="flex justify-end gap-2">
-        <button
-          class="btn btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="autoSwitchBackendDialog = false"
         >
           {{ $t('cancel') }}
-        </button>
-        <button
-          class="btn btn-primary btn-sm"
+        </fluent-button>
+        <fluent-button
+          appearance="primary"
+          size="small"
           @click="autoSwitchBackend"
         >
           {{ $t('confirm') }}
-        </button>
+        </fluent-button>
       </div>
     </DialogWrapper>
   </div>

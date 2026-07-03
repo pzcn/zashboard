@@ -25,6 +25,8 @@
     "@connectrpc/connect": "^2.1.2",
     "@connectrpc/connect-web": "^2.1.2",
     "@eslint/plugin-kit": "^0.7.2",
+    "@fluentui/tokens": "1.0.0-alpha.23",
+    "@fluentui/web-components": "3.0.0",
     "@fontsource/fira-sans": "^5.2.7",
     "@heroicons/vue": "^2.2.0",
     "@tanstack/vue-table": "^8.21.3",

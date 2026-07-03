@@ -40,13 +40,16 @@
         @activate="activeFolderId = VIRTUAL_UNCAT"
       />
     </div>
-    <button
-      class="btn btn-ghost btn-sm shrink-0"
+    <fluent-button
+      appearance="transparent"
+      size="small"
+      icon-only
+      class="shrink-0"
       @click="folderManagerOpen = !folderManagerOpen"
       :title="$t('folder_manage')"
     >
       <Cog6ToothIcon class="h-4 w-4" />
-    </button>
+    </fluent-button>
   </div>
 </template>
 

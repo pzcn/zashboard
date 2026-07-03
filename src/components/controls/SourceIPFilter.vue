@@ -1,26 +1,24 @@
 <template>
-  <select
-    class="join-item select select-sm"
-    v-model="sourceIPFilter"
-  >
-    <option :value="null">{{ $t('all') }}</option>
-    <option
-      v-for="opt in sourceIPOpts"
-      :key="opt.value.join(',')"
-      :value="opt.value"
-    >
-      {{ opt.label }}
-    </option>
-  </select>
+  <FluentSelect
+    v-model="sourceIPFilterKey"
+    field-class="join-item min-w-28"
+    :options="sourceIPFilterOptions"
+  />
 </template>
 
 <script setup lang="ts">
+import FluentSelect from '@/components/common/FluentSelect.vue'
 import { getIPLabelFromMap } from '@/helper/sourceip'
 import { getConnectionSourceIP } from '@/helper'
 import { connections, sourceIPFilter } from '@/store/connections'
 import * as ipaddr from 'ipaddr.js'
 import { isEqual, uniq } from 'lodash'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+const ALL_SOURCE_IPS = '__all__'
+const sourceIPKey = (value: string[]) => value.join('\n')
 
 const sourceIPs = computed(() => {
   return uniq(connections.value.map(getConnectionSourceIP)).sort((a, b) => {
@@ -48,6 +46,19 @@ const sourceIPs = computed(() => {
   })
 })
 const sourceIPOpts = ref<{ label: string; value: string[] }[]>([])
+const sourceIPFilterKey = computed({
+  get: () => (sourceIPFilter.value === null ? ALL_SOURCE_IPS : sourceIPKey(sourceIPFilter.value)),
+  set: (key) => {
+    sourceIPFilter.value =
+      key === ALL_SOURCE_IPS
+        ? null
+        : (sourceIPOpts.value.find((opt) => sourceIPKey(opt.value) === key)?.value ?? null)
+  },
+})
+const sourceIPFilterOptions = computed(() => [
+  { label: t('all'), value: ALL_SOURCE_IPS },
+  ...sourceIPOpts.value.map((opt) => ({ label: opt.label, value: sourceIPKey(opt.value) })),
+])
 
 // do not use computed here for firefox
 watch(

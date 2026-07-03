@@ -18,12 +18,14 @@
         placeholder="Type"
         :menus="['A', 'AAAA', 'HTTPS']"
       />
-      <button
+      <fluent-button
         type="submit"
-        class="btn join-item btn-sm"
+        class="join-item"
+        appearance="primary"
+        size="small"
       >
         {{ $t('DNSQuery') }}
-      </button>
+      </fluent-button>
     </form>
     <div
       v-if="resultList?.length"

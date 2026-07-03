@@ -1,21 +1,27 @@
 <template>
   <div :class="wrapperClass">
-    <button
-      class="btn btn-circle btn-sm"
+    <fluent-button
+      appearance="outline"
+      size="small"
+      shape="circular"
+      icon-only
       @click="showBackendSettingsDialog = true"
       @mouseenter="handlerMouseenterBackendSelector"
     >
       <ServerIcon class="h-5 w-5" />
-    </button>
-    <button
-      class="btn btn-circle btn-sm"
+    </fluent-button>
+    <fluent-button
+      appearance="outline"
+      size="small"
+      shape="circular"
+      icon-only
       @click="isSidebarCollapsed = !isSidebarCollapsed"
     >
       <component
         :is="isSidebarCollapsed ? ArrowRightCircleIcon : ArrowLeftCircleIcon"
         class="h-5 w-5"
       />
-    </button>
+    </fluent-button>
   </div>
 
   <DialogWrapper

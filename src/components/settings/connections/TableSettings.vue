@@ -3,11 +3,7 @@
     <div class="setting-item-label">
       {{ $t('showFullProxyChain') }}
     </div>
-    <input
-      type="checkbox"
-      class="toggle"
-      v-model="showFullProxyChain"
-    />
+    <FluentSwitch v-model="showFullProxyChain" />
   </div>
   <div class="flex flex-col">
     <div class="m-4 mb-2">{{ $t('customTableColumns') }}</div>
@@ -30,17 +26,21 @@
         >
           <template #item="{ element }">
             <div
-              class="btn btn-sm bg-base-100 flex-nowrap justify-between gap-1 shadow-sm"
+              class="z-fluent-token flex-nowrap justify-between gap-1 shadow-sm"
               :title="$t(element)"
             >
               <Bars2Icon class="h-4 w-4 shrink-0 cursor-move opacity-40" />
               <span class="truncate">{{ $t(element) }}</span>
-              <button
+              <fluent-button
                 class="opacity-50 transition-opacity hover:opacity-100"
+                appearance="transparent"
+                size="small"
+                shape="circular"
+                icon-only
                 @click.stop="removeColumn(element)"
               >
                 <XMarkIcon class="h-4 w-4 shrink-0" />
-              </button>
+              </fluent-button>
             </div>
           </template>
           <template #footer>
@@ -70,14 +70,16 @@
           :item-key="(id: string) => id"
         >
           <template #item="{ element }">
-            <button
-              class="btn btn-sm btn-ghost border-base-300/60 flex-nowrap justify-between gap-1"
+            <fluent-button
+              class="w-full flex-nowrap justify-between gap-1"
+              appearance="outline"
+              size="small"
               :title="$t(element)"
               @click="addColumn(element)"
             >
               <span class="truncate">{{ $t(element) }}</span>
               <PlusIcon class="h-4 w-4 shrink-0 opacity-50" />
-            </button>
+            </fluent-button>
           </template>
         </Draggable>
       </div>
@@ -91,6 +93,7 @@ import { connectionTableColumns, showFullProxyChain } from '@/store/settings'
 import { Bars2Icon, PlusIcon, XMarkIcon } from '@heroicons/vue/24/outline'
 import { ref } from 'vue'
 import Draggable from 'vuedraggable'
+import FluentSwitch from '../../common/FluentSwitch.vue'
 
 const restOfColumns = ref(
   Object.values(CONNECTIONS_TABLE_ACCESSOR_KEY).filter(

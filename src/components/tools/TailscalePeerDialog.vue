@@ -48,15 +48,17 @@
       >
         <div class="flex items-center justify-between">
           <span class="text-base-content/45 px-1 text-xs font-medium">{{ $t('ping') }}</span>
-          <button
-            class="btn btn-ghost btn-xs"
+          <fluent-button
+            appearance="transparent"
+            size="small"
+            icon-only
             @click="pingRunning ? stopPing() : startPing()"
           >
             <component
               :is="pingRunning ? StopIcon : PlayIcon"
               class="h-4 w-4"
             />
-          </button>
+          </fluent-button>
         </div>
         <div
           v-if="pingError"
@@ -139,20 +141,22 @@
         v-if="sshAvailable"
         class="flex justify-end gap-2 pt-1"
       >
-        <button
+        <fluent-button
           v-if="sshRemembered"
-          class="btn btn-sm rounded-lg"
+          appearance="outline"
+          size="small"
           @click="emit('editSsh')"
         >
           {{ $t('editSSHConfiguration') }}
-        </button>
-        <button
-          class="btn btn-primary btn-sm rounded-lg"
+        </fluent-button>
+        <fluent-button
+          appearance="primary"
+          size="small"
           @click="emit('connectSsh')"
         >
           <CommandLineIcon class="h-4 w-4" />
           {{ $t('connectViaSSH') }}
-        </button>
+        </fluent-button>
       </div>
     </div>
   </DialogWrapper>
@@ -216,9 +220,12 @@ const CopyLine = defineComponent({
       h('div', { class: 'flex items-center gap-2' }, [
         h('span', { class: 'text-right break-all' }, lineProps.value),
         h(
-          'button',
+          'fluent-button',
           {
-            class: 'btn btn-ghost btn-xs btn-circle shrink-0',
+            appearance: 'transparent',
+            size: 'small',
+            'icon-only': true,
+            class: 'shrink-0',
             onClick: () => copyValue(lineProps.value),
             title: t('copy'),
             'aria-label': t('copy'),

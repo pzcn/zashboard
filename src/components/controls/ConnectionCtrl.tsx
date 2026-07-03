@@ -24,11 +24,13 @@ import {
   WrenchScrewdriverIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
-import { defineComponent, ref } from 'vue'
+import { computed, defineComponent, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import CtrlsBar from '../common/CtrlsBar.vue'
 import DialogWrapper from '../common/DialogWrapper.vue'
+import FluentSelect from '../common/FluentSelect.vue'
+import FluentSwitch from '../common/FluentSwitch.vue'
 import TextInput from '../common/TextInput.vue'
 import ConnectionCardSettings from '../settings/connections/ConnectionCardSettings.vue'
 import TableSettings from '../settings/connections/TableSettings.vue'
@@ -58,25 +60,23 @@ export default defineComponent({
     const settingsModel = ref(false)
     const { showTip, updateTip } = useTooltip()
     const { isLargeCtrlsBar } = useCtrlsBar(() => (isConnectionCard.value ? 860 : 720))
+    const sortTypeOptions = computed(() =>
+      (Object.values(SORT_TYPE) as string[]).map((opt) => ({ label: t(opt) || opt, value: opt })),
+    )
 
     return () => {
       const sortForCards = (
         <div class={`join flex-1 ${isLargeCtrlsBar.value ? 'min-w-46' : ''}`}>
-          <select
-            class="join-item select select-sm flex-1"
-            v-model={connectionSortType.value}
-          >
-            {(Object.values(SORT_TYPE) as string[]).map((opt) => (
-              <option
-                key={opt}
-                value={opt}
-              >
-                {t(opt) || opt}
-              </option>
-            ))}
-          </select>
-          <button
-            class="btn join-item btn-sm"
+          <FluentSelect
+            modelValue={connectionSortType.value}
+            onUpdate:modelValue={(value) => (connectionSortType.value = value as SORT_TYPE)}
+            fieldClass="join-item flex-1"
+            options={sortTypeOptions.value}
+          />
+          <fluent-button
+            appearance="outline"
+            size="small"
+            class="join-item"
             onClick={() => {
               connectionSortDirection.value =
                 connectionSortDirection.value === SORT_DIRECTION.ASC
@@ -89,18 +89,20 @@ export default defineComponent({
             ) : (
               <BarsArrowDownIcon class="h-4 w-4" />
             )}
-          </button>
+          </fluent-button>
         </div>
       )
 
       const settingsModal = (
         <>
-          <button
-            class="btn btn-circle btn-sm"
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
           <DialogWrapper
             v-model={settingsModel.value}
             title={t('connectionSettings')}
@@ -127,17 +129,17 @@ export default defineComponent({
                       <QuestionMarkCircleIcon class="h-4 w-4" />
                     </div>
                   </div>
-                  <input
-                    type="checkbox"
-                    class="toggle toggle-sm"
-                    v-model={quickFilterEnabled.value}
+                  <FluentSwitch
+                    modelValue={quickFilterEnabled.value}
+                    onUpdate:modelValue={(value) => (quickFilterEnabled.value = value)}
                   />
                 </div>
                 {isConnectionCard.value ? <ConnectionCardSettings /> : <TableSettings />}
               </div>
               <div class="divider m-0"></div>
-              <button
-                class="btn btn-block"
+              <fluent-button
+                appearance="outline"
+                class="w-full"
                 onClick={() => {
                   settingsModel.value = false
                   router.push({
@@ -147,7 +149,7 @@ export default defineComponent({
                 }}
               >
                 {t('moreSettings')}
-              </button>
+              </fluent-button>
             </div>
           </DialogWrapper>
         </>
@@ -165,13 +167,15 @@ export default defineComponent({
 
       const buttons = (
         <>
-          <button
-            class="btn btn-circle btn-sm"
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => {
               quickFilterEnabled.value = !quickFilterEnabled.value
               updateTip(quickFilterEnabled.value ? t('showConnection') : t('hideConnection'))
             }}
-            onMouseenter={(e) =>
+            onMouseenter={(e: MouseEvent) =>
               showTip(e, quickFilterEnabled.value ? t('showConnection') : t('hideConnection'), {
                 appendTo: 'parent',
               })
@@ -182,21 +186,25 @@ export default defineComponent({
             ) : (
               <LinkIcon class="h-4 w-4" />
             )}
-          </button>
-          <button
-            class="btn btn-circle btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={() => {
               isPaused.value = !isPaused.value
             }}
           >
             {isPaused.value ? <PlayIcon class="h-4 w-4" /> : <PauseIcon class="h-4 w-4" />}
-          </button>
-          <button
-            class="btn btn-circle btn-sm"
+          </fluent-button>
+          <fluent-button
+            appearance="outline"
+            size="small"
+            icon-only={true}
             onClick={handlerClickCloseAll}
           >
             <XMarkIcon class="h-4 w-4" />
-          </button>
+          </fluent-button>
         </>
       )
 

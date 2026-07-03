@@ -3,18 +3,20 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span>{{ $t('customCardLines') }}</span>
       <div class="flex items-center gap-2">
-        <button
-          class="btn btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="((connectionCardLines = SIMPLE_CARD_STYLE), setRestOfColumns())"
         >
           {{ $t('simpleCardPreset') }}
-        </button>
-        <button
-          class="btn btn-sm"
+        </fluent-button>
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="((connectionCardLines = DETAILED_CARD_STYLE), setRestOfColumns())"
         >
           {{ $t('detailedCardPreset') }}
-        </button>
+        </fluent-button>
       </div>
     </div>
     <div class="flex flex-col gap-2 overflow-hidden rounded-lg">
@@ -23,13 +25,17 @@
         :key="index"
         :class="`flex items-center gap-2 p-2 ${index % 2 === 0 ? 'bg-base-200/40' : 'bg-base-300/40'}`"
       >
-        <button
+        <fluent-button
           v-if="connectionCardLines.length > 1"
-          class="btn btn-circle bg-base-100 hover:bg-error hover:text-error-content btn-sm shrink-0 shadow-sm"
+          appearance="outline"
+          size="small"
+          shape="circular"
+          icon-only
+          class="hover:text-error shrink-0 shadow-sm"
           @click="removeLine(index)"
         >
           <TrashIcon class="h-4 w-4" />
-        </button>
+        </fluent-button>
         <Draggable
           class="flex flex-1 flex-wrap items-center gap-2"
           v-model="connectionCardLines[index]"
@@ -40,17 +46,21 @@
         >
           <template #item="{ element }">
             <div
-              class="btn btn-sm bg-base-100 flex-nowrap justify-between gap-1 shadow-sm"
+              class="z-fluent-token flex-nowrap justify-between gap-1 shadow-sm"
               :title="$t(element)"
             >
               <Bars2Icon class="h-4 w-4 shrink-0 cursor-move opacity-40" />
               <span class="truncate">{{ $t(element) }}</span>
-              <button
+              <fluent-button
                 class="opacity-50 transition-opacity hover:opacity-100"
+                appearance="transparent"
+                size="small"
+                shape="circular"
+                icon-only
                 @click.stop="removeField(index, element)"
               >
                 <XMarkIcon class="h-4 w-4 shrink-0" />
-              </button>
+              </fluent-button>
             </div>
           </template>
           <template #footer>
@@ -66,13 +76,14 @@
       <div
         :class="`p-2 ${connectionCardLines.length % 2 === 1 ? 'bg-base-300/40' : 'bg-base-200/40'}`"
       >
-        <button
-          class="btn btn-sm gap-1"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="addLine"
         >
           <PlusIcon class="h-4 w-4" />
           {{ $t('addRow') }}
-        </button>
+        </fluent-button>
       </div>
     </div>
 
@@ -90,14 +101,15 @@
         :item-key="(id: string) => id"
       >
         <template #item="{ element }">
-          <button
-            class="btn btn-sm btn-ghost border-base-300/60 flex-nowrap gap-1"
+          <fluent-button
+            appearance="outline"
+            size="small"
             :title="$t(element)"
             @click="addField(element)"
           >
             <span class="truncate">{{ $t(element) }}</span>
             <PlusIcon class="h-4 w-4 shrink-0 opacity-50" />
-          </button>
+          </fluent-button>
         </template>
       </Draggable>
     </div>

@@ -1,6 +1,10 @@
 <template>
-  <button
+  <fluent-button
     type="button"
+    appearance="transparent"
+    size="small"
+    shape="circular"
+    icon-only
     class="vis-toggle group/vis relative h-5 w-5 shrink-0 cursor-pointer rounded-full transition-[background-color,color,transform] duration-300 ease-out active:scale-90"
     :class="hidden ? 'text-success' : 'text-error'"
     @click.stop.prevent="emit('toggle')"
@@ -20,7 +24,7 @@
         class="h-5 w-5 drop-shadow-sm transition-transform duration-200 group-hover/vis:scale-110"
       />
     </Transition>
-  </button>
+  </fluent-button>
 </template>
 
 <script setup lang="ts">

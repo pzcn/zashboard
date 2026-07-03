@@ -8,15 +8,18 @@
       class="border-b-primary/30 border-t-primary/60 border-l-info/30 border-r-info/60 text-base-content/10 bg-base-100/70 hidden"
       ref="colorRef"
     />
-    <button
-      class="btn btn-ghost btn-xs absolute right-1 bottom-0"
+    <fluent-button
+      appearance="transparent"
+      size="small"
+      icon-only
+      class="absolute right-1 bottom-0"
       @click="isPaused = !isPaused"
     >
       <component
         :is="!isPaused ? PauseCircleIcon : PlayCircleIcon"
         class="h-4 w-4"
       />
-    </button>
+    </fluent-button>
   </div>
 </template>
 

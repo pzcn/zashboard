@@ -7,78 +7,66 @@
         <div class="settings-grid">
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('configURL') }}</div>
-            <input
-              class="input input-sm w-48 max-w-full sm:w-80"
-              v-model="nqConfigURL"
+            <fluent-text-input
+              appearance="outline"
+              control-size="small"
+              class="w-48 max-w-full sm:w-80"
+              :value="nqConfigURL"
               :disabled="nqRunning"
+              @input="nqConfigURL = textInputValue($event)"
             />
           </div>
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('outbound') }}</div>
-            <select
-              class="select select-sm min-w-24"
+            <FluentSelect
               v-model="nqOutbound"
+              field-class="min-w-24"
+              :options="outboundOptions"
               :disabled="nqRunning"
-            >
-              <option value="">{{ $t('default') }}</option>
-              <option
-                v-for="tag in outboundTags"
-                :key="tag"
-                :value="tag"
-              >
-                {{ tag }}
-              </option>
-            </select>
+            />
           </div>
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('maxRuntime') }}</div>
-            <select
-              class="select select-sm min-w-24"
-              v-model.number="nqMaxRuntime"
+            <FluentSelect
+              v-model="nqMaxRuntime"
+              field-class="min-w-24"
+              :options="maxRuntimeOptions"
               :disabled="nqRunning"
-            >
-              <option
-                v-for="sec in [20, 30, 60]"
-                :key="sec"
-                :value="sec"
-              >
-                {{ sec }} s
-              </option>
-            </select>
+            />
           </div>
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('serial') }}</div>
-            <input
-              type="checkbox"
-              class="toggle"
+            <FluentSwitch
               v-model="nqSerial"
               :disabled="nqRunning"
             />
           </div>
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('http3') }}</div>
-            <input
-              type="checkbox"
-              class="toggle"
+            <FluentSwitch
               v-model="nqHttp3"
               :disabled="nqRunning"
             />
           </div>
           <div class="setting-item">
-            <button
+            <fluent-button
               v-if="!nqRunning"
-              class="btn btn-neutral btn-sm ml-auto"
+              appearance="primary"
+              size="small"
+              class="ml-auto"
               @click="startNetworkQuality"
             >
               {{ $t('startTest') }}
-            </button>
-            <button
+            </fluent-button>
+            <fluent-button
               v-else
-              class="btn btn-sm ml-auto"
+              appearance="outline"
+              size="small"
+              class="ml-auto"
               @click="cancelNetworkQuality"
             >
               {{ $t('cancelTest') }}
-            </button>
+            </fluent-button>
           </div>
         </div>
 
@@ -164,44 +152,43 @@
         <div class="settings-grid">
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('serverField') }}</div>
-            <input
-              class="input input-sm w-48 max-w-full sm:w-72"
-              v-model="stunServer"
+            <fluent-text-input
+              appearance="outline"
+              control-size="small"
+              class="w-48 max-w-full sm:w-72"
+              :value="stunServer"
               :disabled="stunRunning"
+              @input="stunServer = textInputValue($event)"
             />
           </div>
           <div class="setting-item">
             <div class="setting-item-label">{{ $t('outbound') }}</div>
-            <select
-              class="select select-sm min-w-24"
+            <FluentSelect
               v-model="stunOutbound"
+              field-class="min-w-24"
+              :options="outboundOptions"
               :disabled="stunRunning"
-            >
-              <option value="">{{ $t('default') }}</option>
-              <option
-                v-for="tag in outboundTags"
-                :key="tag"
-                :value="tag"
-              >
-                {{ tag }}
-              </option>
-            </select>
+            />
           </div>
           <div class="setting-item">
-            <button
+            <fluent-button
               v-if="!stunRunning"
-              class="btn btn-neutral btn-sm ml-auto"
+              appearance="primary"
+              size="small"
+              class="ml-auto"
               @click="startStun"
             >
               {{ $t('startTest') }}
-            </button>
-            <button
+            </fluent-button>
+            <fluent-button
               v-else
-              class="btn btn-sm ml-auto"
+              appearance="outline"
+              size="small"
+              class="ml-auto"
               @click="cancelStun"
             >
               {{ $t('cancelTest') }}
-            </button>
+            </fluent-button>
           </div>
         </div>
 
@@ -270,6 +257,8 @@
 
 <script setup lang="ts">
 import { getSingboxClient } from '@/assembly/tools'
+import FluentSelect from '@/components/common/FluentSelect.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import type { NetworkQualityTestProgress, STUNTestProgress } from '@/gen/daemon/started_service_pb'
 import { proxyMap } from '@/assembly/proxies'
 import { computed, defineComponent, h, onBeforeUnmount, ref } from 'vue'
@@ -319,6 +308,14 @@ const AccuracyBadge = defineComponent({
 
 const client = () => getSingboxClient()
 const outboundTags = computed(() => Object.keys(proxyMap.value))
+const outboundOptions = computed(() => [
+  { label: t('default'), value: '' },
+  ...outboundTags.value.map((tag) => ({ label: tag, value: tag })),
+])
+const maxRuntimeOptions = [20, 30, 60].map((sec) => ({ label: `${sec} s`, value: sec }))
+
+const textInputValue = (event: Event): string =>
+  (event.currentTarget as HTMLElement & { value?: string }).value || ''
 
 const formatBitrate = (bps: number | bigint): string => {
   const value = Number(bps)

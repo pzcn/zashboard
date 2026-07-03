@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, type Ref, watch } from 'vue'
 import { RouterView } from 'vue-router'
+import { applyFluentTheme, isFluentDarkTheme } from './assets/fluent'
 import { useKeyboard } from './composables/keyboard'
 import { EMOJIS, FONTS } from './constant'
 import {
@@ -18,6 +19,7 @@ import {
   disablePullToRefresh,
   emoji,
   font,
+  language,
   theme,
 } from './store/settings'
 import { activeUuid, backendList } from './store/setup'
@@ -61,6 +63,15 @@ const setThemeColor = () => {
 }
 
 watch(isPreferredDark, setThemeColor)
+watch(
+  language,
+  () => {
+    document.documentElement.lang = language.value
+  },
+  {
+    immediate: true,
+  },
+)
 
 // iOS bounces the whole page when a vertical drag has nowhere left to scroll:
 // either it's over a non-scrollable area (so the drag pans the layout viewport),
@@ -176,6 +187,7 @@ onMounted(async () => {
     theme,
     () => {
       document.body.setAttribute('data-theme', theme.value)
+      applyFluentTheme(isFluentDarkTheme(theme.value))
       setThemeColor()
     },
     {

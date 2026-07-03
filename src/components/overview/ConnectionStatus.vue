@@ -4,8 +4,11 @@
       <div class="text-base-content/60 text-xs font-semibold tracking-wider uppercase">
         {{ $t('latency') }}
       </div>
-      <button
-        class="btn btn-ghost btn-xs btn-circle"
+      <fluent-button
+        appearance="transparent"
+        size="small"
+        shape="circular"
+        icon-only
         :disabled="isTesting"
         @click="getLatency"
       >
@@ -13,7 +16,7 @@
           class="h-3.5 w-3.5"
           :class="isTesting ? 'animate-pulse' : ''"
         />
-      </button>
+      </fluent-button>
     </div>
 
     <div class="mt-2 grid grid-cols-2 gap-4">

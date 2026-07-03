@@ -42,18 +42,16 @@
               @mouseenter="showMMDBSizeTip"
             />
           </span>
-          <button
+          <fluent-button
             v-if="isUpdateableRuleSet"
-            :class="
-              twMerge(
-                'btn btn-circle btn-ghost btn-xs -mt-[2px] ml-1',
-                isUpdating ? 'animate-spin' : '',
-              )
-            "
+            appearance="transparent"
+            size="small"
+            icon-only
+            :class="['-mt-[2px] ml-1', isUpdating ? 'animate-spin' : '']"
             @click.stop="updateRuleProviderClickHandler"
           >
             <ArrowPathIcon class="h-3.5 w-3.5 opacity-60" />
-          </button>
+          </fluent-button>
           <InformationCircleIcon
             v-if="rule.extra"
             class="-mt-[2px] ml-1 inline-block h-4 w-4 opacity-60"
@@ -62,11 +60,10 @@
           />
         </div>
         <div class="flex items-center gap-2">
-          <input
+          <FluentSwitch
             v-if="rule.uuid || rule.extra"
-            type="checkbox"
-            class="toggle toggle-sm"
-            :checked="!isDisabled"
+            :model-value="!isDisabled"
+            :disabled="isTogglingDisabled"
             @change="toggleRuleDisabledHandler"
             @click.stop
           />
@@ -102,6 +99,7 @@
 
 <script setup lang="ts">
 import { disconnectByIdAPI } from '@/assembly/connections'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import { useBounceOnVisible } from '@/composables/bouncein'
 import { getConnectionRulePayload } from '@/helper'
 import { useTooltip } from '@/helper/tooltip'
@@ -127,7 +125,6 @@ import {
   QuestionMarkCircleIcon,
 } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
-import { twMerge } from 'tailwind-merge'
 import type { Ref } from 'vue'
 import { computed, createApp, defineComponent, h, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

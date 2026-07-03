@@ -4,25 +4,32 @@
     class="flex flex-1 flex-col gap-3 overflow-y-auto p-3 text-sm"
   >
     <div class="flex items-center gap-2">
-      <button
-        class="btn btn-circle btn-ghost btn-xs"
+      <fluent-button
+        appearance="transparent"
+        size="small"
+        icon-only
         @click="$emit('close')"
       >
         <ArrowLeftIcon class="h-4 w-4" />
-      </button>
-      <input
-        class="input input-sm input-bordered flex-1"
+      </fluent-button>
+      <fluent-text-input
+        appearance="outline"
+        control-size="small"
+        class="min-w-0 flex-1"
         :value="displayName"
-        @input="onNameInput(($event.target as HTMLInputElement).value)"
+        @input="onNameInput(textInputValue($event))"
         :placeholder="$t('folder_name')"
       />
-      <button
-        class="btn btn-circle btn-ghost btn-xs text-error"
+      <fluent-button
+        appearance="transparent"
+        size="small"
+        icon-only
+        class="text-error"
         @click="onDelete"
         :title="$t('delete')"
       >
         <TrashIcon class="h-4 w-4" />
-      </button>
+      </fluent-button>
     </div>
 
     <section>
@@ -35,56 +42,56 @@
           :key="idx"
           class="border-base-300 flex items-center gap-1.5 rounded-md border p-1.5"
         >
-          <select
-            class="select select-xs select-bordered shrink-0"
-            :value="rule.type"
-            @change="onRuleTypeChange(idx, ($event.target as HTMLSelectElement).value)"
-          >
-            <option value="auto">{{ $t('folder_rule_auto') }}</option>
-            <option value="regex">{{ $t('folder_rule_regex') }}</option>
-            <option value="excludeRegex">{{ $t('folder_rule_exclude_regex') }}</option>
-          </select>
-          <select
+          <FluentSelect
+            field-class="w-32 shrink-0"
+            :model-value="rule.type"
+            :options="ruleTypeOptions"
+            @change="onRuleTypeChange(idx, String($event))"
+          />
+          <FluentSelect
             v-if="rule.type === 'auto'"
-            class="select select-xs select-bordered flex-1"
-            :value="(rule as Extract<FolderRule, { type: 'auto' }>).value"
+            field-class="min-w-0 flex-1"
+            :model-value="(rule as Extract<FolderRule, { type: 'auto' }>).value"
+            :options="autoRuleOptions"
             @change="
               updateRule(idx, {
                 type: 'auto',
-                value: ($event.target as HTMLSelectElement).value as 'nodeOnly' | 'hasGroup',
+                value: String($event) as 'nodeOnly' | 'hasGroup',
               })
             "
-          >
-            <option value="hasGroup">{{ $t('folder_auto_hasGroup') }}</option>
-            <option value="nodeOnly">{{ $t('folder_auto_nodeOnly') }}</option>
-          </select>
-          <input
+          />
+          <fluent-text-input
             v-else
-            class="input input-xs input-bordered flex-1"
-            :class="rule.type === 'excludeRegex' ? 'input-error' : ''"
+            appearance="outline"
+            control-size="small"
+            class="min-w-0 flex-1"
             :value="(rule as { pattern: string }).pattern"
             placeholder="^(JP|KR)-"
             @input="
               updateRule(idx, {
                 type: rule.type,
-                pattern: ($event.target as HTMLInputElement).value,
+                pattern: textInputValue($event),
               } as FolderRule)
             "
           />
-          <button
-            class="btn btn-circle btn-ghost btn-xs"
+          <fluent-button
+            appearance="transparent"
+            size="small"
+            icon-only
             @click="removeRule(idx)"
           >
             <XMarkIcon class="h-3.5 w-3.5" />
-          </button>
+          </fluent-button>
         </div>
-        <button
-          class="btn btn-ghost btn-xs justify-start gap-1"
+        <fluent-button
+          appearance="transparent"
+          size="small"
+          class="justify-start"
           @click="addRule"
         >
           <PlusIcon class="h-3.5 w-3.5" />
           {{ $t('folder_add_rule') }}
-        </button>
+        </fluent-button>
       </div>
     </section>
 
@@ -120,10 +127,13 @@
       >
         <span>{{ $t('folder_manual_includes') }} ({{ folder.manualIncludes.length }})</span>
       </div>
-      <input
-        v-model="filterText"
-        class="input input-xs input-bordered mb-1.5 w-full"
+      <fluent-text-input
+        appearance="outline"
+        control-size="small"
+        class="mb-1.5 w-full"
+        :value="filterText"
         :placeholder="$t('folder_filter_placeholder')"
+        @input="filterText = textInputValue($event)"
       />
       <div class="border-base-300 max-h-64 overflow-y-auto rounded-md border">
         <label
@@ -131,11 +141,9 @@
           :key="name"
           class="hover:bg-base-200 flex cursor-pointer items-center gap-2 px-2 py-1.5"
         >
-          <input
-            type="checkbox"
-            class="checkbox checkbox-xs"
-            :checked="folder.manualIncludes.includes(name)"
-            @change="onToggle(name, ($event.target as HTMLInputElement).checked)"
+          <fluent-checkbox
+            :checked="folder.manualIncludes.includes(name) || undefined"
+            @change="onToggle(name, checkboxValue($event))"
           />
           <span class="flex-1 truncate text-xs">{{ name }}</span>
         </label>
@@ -152,6 +160,7 @@
 
 <script setup lang="ts">
 import { proxyGroupList } from '@/assembly/proxies'
+import FluentSelect from '@/components/common/FluentSelect.vue'
 import {
   addGroupToFolder,
   folders,
@@ -169,6 +178,19 @@ import { displayFolderName } from './folderName'
 const props = defineProps<{ id: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 const { t } = useI18n()
+const textInputValue = (event: Event): string =>
+  (event.currentTarget as HTMLElement & { value?: string }).value || ''
+const checkboxValue = (event: Event): boolean =>
+  Boolean((event.currentTarget as HTMLElement & { checked?: boolean }).checked)
+const ruleTypeOptions = computed(() => [
+  { label: t('folder_rule_auto'), value: 'auto' },
+  { label: t('folder_rule_regex'), value: 'regex' },
+  { label: t('folder_rule_exclude_regex'), value: 'excludeRegex' },
+])
+const autoRuleOptions = computed(() => [
+  { label: t('folder_auto_hasGroup'), value: 'hasGroup' },
+  { label: t('folder_auto_nodeOnly'), value: 'nodeOnly' },
+])
 
 const folder = computed(() => folders.value.find((f) => f.id === props.id))
 const displayName = computed(() => (folder.value ? displayFolderName(folder.value.name) : ''))

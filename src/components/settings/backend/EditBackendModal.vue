@@ -7,18 +7,11 @@
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-sm">{{ t('selectBackend') }}</label>
-        <select
-          class="select select-sm w-full"
+        <FluentSelect
+          field-class="w-full"
           v-model="selectedBackendUuid"
-        >
-          <option
-            v-for="backend in backendList"
-            :key="backend.uuid"
-            :value="backend.uuid"
-          >
-            {{ getLabelFromBackend(backend) }}
-          </option>
-        </select>
+          :options="backendOptions"
+        />
       </div>
 
       <div
@@ -32,13 +25,11 @@
         <div class="flex gap-2">
           <div class="flex w-24 flex-none flex-col gap-1">
             <label class="text-sm">{{ t('protocol') }}</label>
-            <select
-              class="select select-sm w-full"
+            <FluentSelect
+              field-class="w-full"
               v-model="editForm.protocol"
-            >
-              <option value="http">HTTP</option>
-              <option value="https">HTTPS</option>
-            </select>
+              :options="protocolOptions"
+            />
           </div>
           <div class="flex min-w-0 flex-1 flex-col gap-1">
             <label class="text-sm">{{ t('host') }}</label>
@@ -83,24 +74,29 @@
 
         <div class="flex flex-col gap-1">
           <label class="text-sm">{{ t('password') }}</label>
-          <input
+          <fluent-text-input
             type="password"
-            class="input input-sm w-full"
-            v-model="editForm.password"
+            control-size="small"
+            appearance="outline"
+            class="w-full"
+            :value="editForm.password"
+            @input="handlePasswordInput"
           />
         </div>
       </div>
 
       <div class="flex justify-end gap-2">
-        <button
-          class="btn btn-sm"
+        <fluent-button
+          appearance="outline"
+          size="small"
           @click="handleCancel"
           :disabled="isSaving"
         >
           {{ t('cancel') }}
-        </button>
-        <button
-          class="btn btn-primary btn-sm"
+        </fluent-button>
+        <fluent-button
+          appearance="primary"
+          size="small"
           @click="handleSave"
           :disabled="isSaving"
         >
@@ -109,7 +105,7 @@
             class="loading loading-spinner loading-xs"
           ></span>
           {{ isSaving ? t('checking') : t('save') }}
-        </button>
+        </fluent-button>
       </div>
     </div>
   </DialogWrapper>
@@ -118,6 +114,7 @@
 <script setup lang="ts">
 import { isBackendAvailable, isSingboxChannelAvailable } from '@/assembly/backend'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
+import FluentSelect from '@/components/common/FluentSelect.vue'
 import TextInput from '@/components/common/TextInput.vue'
 import { showNotification } from '@/helper/notification'
 import { getLabelFromBackend } from '@/helper/utils'
@@ -152,6 +149,16 @@ const isSaving = ref(false)
 const selectedBackend = computed(
   () => backendList.value.find((backend) => backend.uuid === selectedBackendUuid.value) || null,
 )
+const backendOptions = computed(() =>
+  backendList.value.map((backend) => ({
+    label: getLabelFromBackend(backend),
+    value: backend.uuid,
+  })),
+)
+const protocolOptions = [
+  { label: 'HTTP', value: 'http' },
+  { label: 'HTTPS', value: 'https' },
+]
 
 watch(
   () => props.modelValue,
@@ -189,6 +196,11 @@ const reset = () => {
 const handleCancel = () => {
   isVisible.value = false
   reset()
+}
+
+const handlePasswordInput = (event: Event) => {
+  if (!editForm.value) return
+  editForm.value.password = (event.currentTarget as HTMLElement & { value?: string }).value || ''
 }
 
 const handleSave = async () => {

@@ -17,10 +17,8 @@
             <div class="setting-item-label">
               {{ $t(cardKeyToLabelMap[cardKey.card] || cardKey.card) }}
             </div>
-            <input
-              type="checkbox"
-              class="toggle"
-              :checked="cardKey.visible"
+            <FluentSwitch
+              :model-value="cardKey.visible"
               @change="cardKey.visible = !cardKey.visible"
             />
           </div>
@@ -32,6 +30,7 @@
 
 <script setup lang="ts">
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
+import FluentSwitch from '@/components/common/FluentSwitch.vue'
 import { OVERVIEW_CARD } from '@/constant'
 import { overviewCardOrder } from '@/store/settings'
 import { Bars3Icon } from '@heroicons/vue/24/outline'

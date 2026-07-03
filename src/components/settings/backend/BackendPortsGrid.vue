@@ -16,11 +16,13 @@
         >
           {{ $t(port.label) }}
         </label>
-        <input
+        <fluent-text-input
           :id="`port-${port.key}`"
           :value="configs?.[port.key] ?? ''"
-          class="input input-sm border-transparent text-center shadow-none"
+          class="z-port-input text-center"
           type="number"
+          appearance="filled-lighter"
+          control-size="small"
           inputmode="numeric"
           min="0"
           max="65535"
@@ -111,7 +113,18 @@ const getPortTileLayoutClass = (index: number) => {
 }
 
 const handleChange = (key: PortKey, event: Event) => {
-  const value = Number((event.target as HTMLInputElement).value)
+  const value = Number((event.currentTarget as HTMLElement & { value?: string }).value)
   updateConfigs({ [key]: Number.isNaN(value) ? 0 : value })
 }
 </script>
+
+<style scoped>
+.z-port-input::part(root) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.z-port-input::part(control) {
+  text-align: center;
+}
+</style>
